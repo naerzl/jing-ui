@@ -84,7 +84,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             value={value}
             defaultValue={defaultValue}
-            className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-inherit outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-inherit outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed"
             data-slot="input-group-control"
             ref={ref}
             onChange={handleChange}
@@ -126,7 +126,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         value={value}
         defaultValue={defaultValue}
         className={cn(
-          'flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm font-normal transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground hover:border-primary/30 focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70',
+          'flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm font-normal transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground hover:border-primary/30 focus-visible:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70',
           className,
         )}
         ref={ref}

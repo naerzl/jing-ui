@@ -104,7 +104,7 @@ function CopyButton({
       type="button"
       onClick={copy}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         status === 'copied' && 'text-primary',
         className,
       )}
@@ -141,7 +141,7 @@ function HeaderThemeControls() {
             aria-pressed={accent === option.id}
             title={option.label}
             className={cn(
-              'grid size-5 place-items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'grid size-5 place-items-center rounded-full border border-transparent transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               accent === option.id && 'border-primary',
             )}
           >
@@ -164,7 +164,7 @@ function HeaderThemeControls() {
             aria-pressed={mode === option.id}
             title={option.label}
             className={cn(
-              'grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               mode === option.id && 'bg-muted text-foreground',
             )}
           >
@@ -196,9 +196,9 @@ function HeroInstallBar() {
               aria-selected={pm === key}
               onClick={() => setPm(key)}
               className={cn(
-                'rounded px-2 py-0.5 font-mono text-[11px] font-medium transition-colors',
+                'rounded-sm px-2 py-0.5 font-mono text-[11px] font-medium transition-colors',
                 pm === key
-                  ? 'bg-card text-foreground shadow-sm'
+                  ? 'bg-card text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -394,7 +394,7 @@ function Catalog() {
             </div>
             <HeroInstallBar />
 
-            <div className="mx-auto mt-10 max-w-6xl overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <div className="mx-auto mt-10 max-w-6xl overflow-hidden rounded-xl border border-border bg-card shadow-xs">
               <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="flex shrink-0 gap-1.5" aria-hidden="true">
@@ -467,7 +467,7 @@ function Catalog() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="搜索组件名称、用途或 slug…"
-                  className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-hidden placeholder:text-muted-foreground"
                 />
               </label>
               <fieldset className="flex flex-wrap items-center gap-1.5">
