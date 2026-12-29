@@ -5,11 +5,11 @@ description: 前置条件、components.json 配置、多包管理器安装命令
 
 ## 前置条件
 
-Jing UI 当前主基线为 **React 18 + Tailwind CSS 3 + TypeScript + Radix 版 shadcn 组件**。宿主项目在安装分发项前需满足：
+Jing UI 当前主基线为 **React 18 + Tailwind CSS 4 + TypeScript + Radix 版 shadcn 组件**（旧版 Tailwind 3 宿主项目请锁定 `#v0.3.0` 发布标签）。宿主项目在安装分发项前需满足：
 
-1. 已配置 Tailwind CSS 3 与路径别名（如 `@/*` 指向 `./src/*`）。
+1. 已配置 Tailwind CSS 4 与路径别名（如 `@/*` 指向 `./src/*`），且采用完整 CSS 颜色值定义语义令牌（兼容 `oklch(...)`、`hsl(...)`、`rgb(...)` 与 `#hex`）。
 2. 已执行过 `shadcn init`，根目录存在 `components.json` 且配置好 `cn()` 工具函数。
-3. 建议安装 `tailwindcss-animate` 以支持弹层与展开过渡效果。
+3. 建议安装 `tw-animate-css` 并在全局 CSS 中引入，以支持弹层与展开过渡效果。
 
 若宿主项目尚未初始化 shadcn：
 
@@ -26,7 +26,7 @@ pnpm dlx shadcn@latest init
   "rsc": false,
   "tsx": true,
   "tailwind": {
-    "config": "tailwind.config.ts",
+    "config": "",
     "css": "src/styles.css",
     "baseColor": "neutral",
     "cssVariables": true,
@@ -49,26 +49,26 @@ pnpm dlx shadcn@latest init
 
 <InstallCommand item="data-table" />
 
-建议在生产项目中保留 **`#v0.3.0`** 发布标签。Jing UI 内部自有依赖（如 `data-table` 依赖的 `table`、`pagination`、`empty-state`）已通过 CI 锁定到同一版本标签，不会因默认分支演进出现意外差异。
+建议在生产项目中保留 **`#v0.4.0`** 发布标签。Jing UI 内部自有依赖（如 `data-table` 依赖的 `table`、`pagination`、`empty-state`）已通过 CI 锁定到同一版本标签，不会因默认分支演进出现意外差异。
 
 ### 常用按需组合
 
 ```bash
 # 标准列表页闭环
 pnpm dlx shadcn@latest add \
-  naerzl/jing-ui/page-header#v0.3.0 \
-  naerzl/jing-ui/filter-bar#v0.3.0 \
-  naerzl/jing-ui/data-table#v0.3.0 \
-  naerzl/jing-ui/date-picker#v0.3.0
+  naerzl/jing-ui/page-header#v0.4.0 \
+  naerzl/jing-ui/filter-bar#v0.4.0 \
+  naerzl/jing-ui/data-table#v0.4.0 \
+  naerzl/jing-ui/date-picker#v0.4.0
 
 # 标准详情页闭环
 pnpm dlx shadcn@latest add \
-  naerzl/jing-ui/page-header#v0.3.0 \
-  naerzl/jing-ui/desc-list#v0.3.0 \
-  naerzl/jing-ui/copyable-text#v0.3.0 \
-  naerzl/jing-ui/money-text#v0.3.0 \
-  naerzl/jing-ui/time-text#v0.3.0 \
-  naerzl/jing-ui/status-tag#v0.3.0
+  naerzl/jing-ui/page-header#v0.4.0 \
+  naerzl/jing-ui/desc-list#v0.4.0 \
+  naerzl/jing-ui/copyable-text#v0.4.0 \
+  naerzl/jing-ui/money-text#v0.4.0 \
+  naerzl/jing-ui/time-text#v0.4.0 \
+  naerzl/jing-ui/status-tag#v0.4.0
 ```
 
 ## 覆写原语安全提示
@@ -88,7 +88,7 @@ pnpm dlx shadcn@latest add \
 
 ### 安装后提示找不到 `class-variance-authority` 或图标包？
 
-请升级到 `#v0.3.0` 安装。`v0.2.2+` 与 `v0.3.0` 均已将官方 `button` 依赖的 `class-variance-authority` 及图标库写入对应 `registryDependencies` / `dependencies`，并由 `pnpm registry:smoke` 在全新宿主项目中自动验证。
+请升级到 `#v0.4.0` 安装（Tailwind 3 宿主项目请锁定 `#v0.3.0`）。自 `v0.2.2` 起已将官方 `button` 依赖的 `class-variance-authority` 及图标库写入对应 `registryDependencies` / `dependencies`，并由 `pnpm registry:smoke` 在全新宿主项目中自动验证。
 
 ### 如何升级已安装的组件？
 
@@ -96,4 +96,4 @@ pnpm dlx shadcn@latest add \
 
 ### 可以在 Vite 或 Next.js 中使用吗？
 
-可以。`src/registry/` 下的组件兼容 Vite（React 18 / Tailwind 3）及 Next.js 客户端组件；在 Next.js App Router 中引入含状态交互的组件时，只需在调用页面或包裹组件顶部添加 `'use client'`。
+可以。`src/registry/` 下的组件兼容 Vite（React 18 / Tailwind 4，继续兼容 React 19）及 Next.js 客户端组件；在 Next.js App Router 中引入含状态交互的组件时，只需在调用页面或包裹组件顶部添加 `'use client'`。

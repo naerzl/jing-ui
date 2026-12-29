@@ -210,7 +210,7 @@ export function DatePicker({
             updateValue(undefined)
             setOpen(false)
           }}
-          className="absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CircleX aria-hidden="true" className="size-4" />
         </button>
@@ -346,7 +346,7 @@ export function DateRangePicker({
             updateValue(undefined)
             setOpen(false)
           }}
-          className="absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2.5 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CircleX aria-hidden="true" className="size-4" />
         </button>

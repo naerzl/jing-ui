@@ -296,7 +296,7 @@ function SelectionRadio({
       type="radio"
       checked={checked}
       aria-label={ariaLabel}
-      className="size-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="size-4 shrink-0 accent-primary focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
       onChange={onSelect}
     />
   )
@@ -531,7 +531,7 @@ export function DataTable<T extends object>({
     <TooltipProvider delayDuration={150}>
       <div
         className={cn(
-          'data-table overflow-hidden border border-border bg-card shadow-sm',
+          'data-table overflow-hidden border border-border bg-card shadow-xs',
           'flex min-h-0 flex-col',
           fillHeight && 'h-full',
           'rounded-lg',
