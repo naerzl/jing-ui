@@ -1,20 +1,22 @@
 ---
 title: Money Text
-description: 金额格式化，支持千分位、货币符号、分转元与空值占位。
+description: 金额格式化，支持千分位、货币符号、分转元与等宽数字对齐。
 ---
-
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/money-text
-```
 
 ## 使用方法
 
 ```tsx
 <MoneyText value="12345678901234567890" fromCents />
+<MoneyText value="2680.5" currency="¥" />
 ```
 
-`value` 接受字符串或数字，建议传字符串以保留大数精度；`currency` 默认 `¥`，`fractionDigits` 默认 `2`，`fromCents` 默认 `false`，`fallback` 默认 `—`。
+## 属性
 
-从原项目迁入时将分转元改为字符串移位，避免 `Number` 对大额数值造成精度损失。小数位按原实现截取并补零，不作四舍五入。
+| Prop             | 类型                              | 默认    | 说明                                     |
+| ---------------- | --------------------------------- | ------- | ---------------------------------------- |
+| `value`          | `number \| string \| null \| undefined` | 必填    | 金额数值，推荐传字符串以保留大数精度     |
+| `currency`       | `string`                          | `'¥'`   | 货币符号前缀                             |
+| `fractionDigits` | `number`                          | `2`     | 展示小数位（按字符串截取并补零，不舍入） |
+| `fromCents`      | `boolean`                         | `false` | 为真时通过字符串移位执行「分 → 元」换算  |
+| `fallback`       | `string`                          | `'—'`   | 空值或非法数值占位                       |
+| `className`      | `string`                          | 未设置  | 自定义类名（默认启用 `tabular-nums`）    |

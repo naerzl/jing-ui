@@ -3,12 +3,6 @@ title: Steps
 description: 展示流程当前位置，提供行内和卡片两种布局。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/steps
-```
-
 ## 使用方法
 
 ```tsx
@@ -23,4 +17,13 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/steps
 />
 ```
 
-`items` 是只读步骤数组；`variant` 可选 `inline`（默认）或 `cards`；`className` 作用于有序列表。`current` 为从 0 开始的索引，当前项带有 `aria-current="step"`。组件仅负责显示进度，提交和跳转由宿主页面控制。
+## 属性
+
+| Prop        | 类型                                              | 默认       | 说明                               |
+| ----------- | ------------------------------------------------- | ---------- | ---------------------------------- |
+| `items`     | `readonly { title: string; description?: string }[]` | 必填       | 只读步骤列表                       |
+| `current`   | `number`                                          | 必填       | 当前步骤索引（从 0 开始）          |
+| `variant`   | `'inline' \| 'cards'`                             | `'inline'` | 行内或卡片式布局                   |
+| `className` | `string`                                          | 未设置     | 作用于有序列表 `<ol>`              |
+
+当前步骤自动设置 `aria-current="step"`。组件仅负责进度展示，提交和跳转由宿主页面控制。

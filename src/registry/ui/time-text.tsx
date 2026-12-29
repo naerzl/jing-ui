@@ -40,17 +40,19 @@ export function TimeText({
   }
   if (mode === 'relative') {
     return (
-      <span className={cn('', className)} title={t.format(format)}>
+      <span className={cn('tabular-nums', className)} title={t.format(format)}>
         {t.fromNow()}
       </span>
     )
   }
   if (mode === 'both') {
     return (
-      <span className={cn('', className)} title={t.fromNow()}>
+      <span className={cn('tabular-nums', className)} title={t.fromNow()}>
         {t.format(format)}
       </span>
     )
   }
-  return <span className={cn('', className)}>{t.format(format)}</span>
+  return (
+    <span className={cn('tabular-nums', className)}>{t.format(format)}</span>
+  )
 }

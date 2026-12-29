@@ -1,18 +1,23 @@
 ---
 title: Time Text
-description: 日期文本，支持绝对时间、相对时间和悬停提示。
+description: 日期文本，支持绝对时间、相对时间、悬停提示与等宽数字对齐。
 ---
-
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/time-text
-```
 
 ## 使用方法
 
 ```tsx
 <TimeText value="2026-11-05T10:00:00+08:00" mode="both" />
+<TimeText value={null} fallback="尚未更新" />
 ```
 
-`value` 接受字符串、数字、`Date` 或空值；`format` 默认 `YYYY-MM-DD HH:mm`，`mode` 为 `absolute`（默认）、`relative` 或 `both`。`fallback` 默认 `—`；无效日期也显示占位。相对时间使用 Day.js 中文语言包。
+## 属性
+
+| Prop        | 类型                                          | 默认                 | 说明                                     |
+| ----------- | --------------------------------------------- | -------------------- | ---------------------------------------- |
+| `value`     | `string \| number \| Date \| null \| undefined` | 必填                 | 日期值                                   |
+| `format`    | `string`                                      | `'YYYY-MM-DD HH:mm'` | Day.js 格式化模板                        |
+| `mode`      | `'absolute' \| 'relative' \| 'both'`          | `'absolute'`         | 展示模式；`both` 为绝对时间 + 相对提示   |
+| `fallback`  | `string`                                      | `'—'`                | 空值或无效日期占位                       |
+| `className` | `string`                                      | 未设置               | 自定义类名（默认启用 `tabular-nums`）    |
+
+相对时间使用 Day.js 中文语言包（`zh-cn`）。

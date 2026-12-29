@@ -7,12 +7,11 @@
     "textarea",
     "select",
     "multi-select",
-    "counted-input",
-    "counted-textarea",
-    "input-count",
+    "date-picker",
     "---数据展示---",
     "table",
     "desc-list",
+    "copyable-text",
     "money-text",
     "time-text",
     "---导航流程---",
@@ -22,7 +21,9 @@
     "status-tag",
     "empty-state",
     "result-card",
-    "---业务组件---",
+    "---业务块---",
+    "page-header",
+    "filter-bar",
     "data-table"
   ]
 }

@@ -18,7 +18,7 @@ description: 分发方式、组件与样式基线、依赖规则和发布流程�
 | 样式     | Tailwind CSS 3 + HSL 语义 CSS 变量                        | 与现有项目兼容；组件不绑定具体主色                                        |
 | 演示     | Vite + React 静态站                                       | 直接引用 registry 源码，交互示例与安装内容一致，部署到 GitHub Pages       |
 | 文档     | Next.js + fumadocs（独立子应用 `docs-site`）              | 侧栏、目录、搜索、代码块复制开箱可用，内容仍是仓库里的 MDX                |
-| 质量     | TypeScript、Biome、`shadcn registry validate`、Vite build | 分别校验源码、格式、分发清单和演示站                                      |
+| 质量     | TypeScript、Biome、Vitest、Testing Library、`shadcn registry validate`、本地安装冒烟、Vite build | 分别校验源码、格式、核心交互、分发清单、宿主安装与演示站 |
 
 文档站单独使用 React 19 + Tailwind 4 + Next 16，与组件的 React 18 / Tailwind 3 基线隔离：`docs-site` 有自己的 `package.json` 与锁文件，组件源码不感知文档依赖。
 
@@ -51,7 +51,6 @@ description: 分发方式、组件与样式基线、依赖规则和发布流程�
 
 ## 后续迭代
 
-- **下一批**：完整 DatePicker、FilterBar、图片预览和复制反馈。先拆原项目令牌与业务约束，再迁移。
-- **组合组件**：DataTable 已以 Props 接收数据与回调；后续补充更多排序、选择和固定列场景的交互验证。FilterBar 需先完成日期与多选依赖迁移。
-- **多版本适配**：Tailwind 4 / React 19 可新增 `v4` 分支或独立 registry item，兼容性验证通过后再调整主线；不在首版同时维护两套样式源码。
+- **下一批（`v0.4.0`）**：评估 `image-viewer`、可注入反馈适配器（Modal/Toast）及更多 DataTable 固定列/排序交互场景。
+- **多版本适配**：Tailwind 4 / React 19 可在主力宿主项目升级后另增 `v4` 分支或独立分发项；当前维持 React 18 / Tailwind 3 单轨基线（参见 `docs/adr/0001-source-registry-and-react18-tw3-baseline.md`）。
 - **扩展分发**：只有在需要私有鉴权、统计或命名空间时，再添加独立 HTTP registry；GitHub 源码 registry 已覆盖当前需求。

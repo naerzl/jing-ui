@@ -3,12 +3,6 @@ title: Desc List
 description: 详情字段展示，支持 1–4 列、跨列、边框和两种密度。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/desc-list
-```
-
 ## 使用方法
 
 ```tsx
@@ -23,4 +17,12 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/desc-list
 />
 ```
 
-`items` 必填，单项为 `{ label, value, span? }`；`column` 默认 `2`，`bordered` 默认 `false`，`size` 为 `sm` 或 `md`，默认 `md`。迁入时仅替换项目专用颜色类。
+## 属性
+
+| Prop       | 类型                                              | 默认    | 说明                         |
+| ---------- | ------------------------------------------------- | ------- | ---------------------------- |
+| `items`    | `{ label: ReactNode; value: ReactNode; span?: number }[]` | 必填    | 描述项列表，支持 `span` 跨列 |
+| `column`   | `1 \| 2 \| 3 \| 4`                                | `2`     | 桌面端网格列数               |
+| `bordered` | `boolean`                                         | `false` | 是否显示单元格边框与标签底色 |
+| `size`     | `'sm' \| 'md'`                                    | `'md'`  | 密度档位                     |
+| `className`| `string`                                          | 未设置  | 容器类名                     |

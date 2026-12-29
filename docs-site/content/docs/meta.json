@@ -1,11 +1,17 @@
 {
   "title": "文档",
   "pages": [
+    "---开始使用---",
     "index",
-    "architecture",
+    "installation",
+    "blocks",
     "theming",
+    "---组件库---",
+    "components",
+    "---工程与演进---",
+    "architecture",
     "source-inventory",
     "contributing",
-    "components"
+    "changelog"
   ]
 }

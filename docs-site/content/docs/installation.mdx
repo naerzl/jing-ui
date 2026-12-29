@@ -1,0 +1,99 @@
+---
+title: 快速开始与安装
+description: 前置条件、components.json 配置、多包管理器安装命令、版本锁定与覆写原语安全检查清单。
+---
+
+## 前置条件
+
+Jing UI 当前主基线为 **React 18 + Tailwind CSS 3 + TypeScript + Radix 版 shadcn 组件**。宿主项目在安装分发项前需满足：
+
+1. 已配置 Tailwind CSS 3 与路径别名（如 `@/*` 指向 `./src/*`）。
+2. 已执行过 `shadcn init`，根目录存在 `components.json` 且配置好 `cn()` 工具函数。
+3. 建议安装 `tailwindcss-animate` 以支持弹层与展开过渡效果。
+
+若宿主项目尚未初始化 shadcn：
+
+```bash
+pnpm dlx shadcn@latest init
+```
+
+## 推荐 `components.json` 配置
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "tailwind.config.ts",
+    "css": "src/styles.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+## 安装分发项
+
+组件文档页顶部均提供可切换 `pnpm` / `npm` / `yarn` / `bun` 的安装命令栏。以安装 `data-table` 为例：
+
+<InstallCommand item="data-table" />
+
+建议在生产项目中保留 **`#v0.3.0`** 发布标签。Jing UI 内部自有依赖（如 `data-table` 依赖的 `table`、`pagination`、`empty-state`）已通过 CI 锁定到同一版本标签，不会因默认分支演进出现意外差异。
+
+### 常用按需组合
+
+```bash
+# 标准列表页闭环
+pnpm dlx shadcn@latest add \
+  naerzl/jing-ui/page-header#v0.3.0 \
+  naerzl/jing-ui/filter-bar#v0.3.0 \
+  naerzl/jing-ui/data-table#v0.3.0 \
+  naerzl/jing-ui/date-picker#v0.3.0
+
+# 标准详情页闭环
+pnpm dlx shadcn@latest add \
+  naerzl/jing-ui/page-header#v0.3.0 \
+  naerzl/jing-ui/desc-list#v0.3.0 \
+  naerzl/jing-ui/copyable-text#v0.3.0 \
+  naerzl/jing-ui/money-text#v0.3.0 \
+  naerzl/jing-ui/time-text#v0.3.0 \
+  naerzl/jing-ui/status-tag#v0.3.0
+```
+
+## 覆写原语安全提示
+
+以下 4 个分发项属于**覆写原语**，安装时会直接写入并覆盖宿主项目的同名文件：
+
+| 分发项     | 覆盖路径                        | 增加的能力                           |
+| ---------- | ------------------------------- | ------------------------------------ |
+| `input`    | `@ui/input.tsx`                 | 单位后缀、字数统计、数值输入约束     |
+| `textarea` | `@ui/textarea.tsx`              | 可选字数统计                         |
+| `select`   | `@ui/select.tsx`                | `allowClear` 清空与键盘操作          |
+| `table`    | `@ui/table.tsx`                 | `wrapperClassName` 滚动容器类名      |
+
+执行安装前，先通过 `git status` 确认本地对应文件是否有未提交定制，并在安装后查看 `git diff`。
+
+## 常见问题
+
+### 安装后提示找不到 `class-variance-authority` 或图标包？
+
+请升级到 `#v0.3.0` 安装。`v0.2.2+` 与 `v0.3.0` 均已将官方 `button` 依赖的 `class-variance-authority` 及图标库写入对应 `registryDependencies` / `dependencies`，并由 `pnpm registry:smoke` 在全新宿主项目中自动验证。
+
+### 如何升级已安装的组件？
+
+组件源码安装后归宿主项目所有，不会自动升级。需要拉取新版本改动时，建议新建分支对比新版本代码后按需合并，避免覆盖业务定制。
+
+### 可以在 Vite 或 Next.js 中使用吗？
+
+可以。`src/registry/` 下的组件兼容 Vite（React 18 / Tailwind 3）及 Next.js 客户端组件；在 Next.js App Router 中引入含状态交互的组件时，只需在调用页面或包裹组件顶部添加 `'use client'`。
