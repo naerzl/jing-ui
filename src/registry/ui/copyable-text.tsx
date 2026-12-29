@@ -163,7 +163,7 @@ export function CopyableText({
         aria-label={buttonLabel}
         title={buttonLabel}
         className={cn(
-          'inline-flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+          'inline-flex shrink-0 items-center gap-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
           status === 'copied' && 'text-primary hover:text-primary',
           status === 'error' && 'text-destructive hover:text-destructive',
           buttonClassName,
