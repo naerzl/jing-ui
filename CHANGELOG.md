@@ -1,5 +1,13 @@
 # 变更记录
 
+## 0.4.0
+
+- **Tailwind CSS 4.3.5 基线升级**：根工作区与演示站切换为 `@tailwindcss/vite` 与 `tw-animate-css` CSS-first 配置，移除 `tailwind.config.ts`、`postcss.config.js` 与 `autoprefixer`；独立文档站 `docs-site` 的 Tailwind CSS 与 PostCSS 插件同步升级至 `4.3.5`。
+- **完整 CSS 颜色语义令牌契约（ADR-0006）**：语义令牌从裸 HSL 通道值升级为完整 CSS 颜色值，在 `@theme inline` 中直接映射 `var(--token)`；`status-tag` 与 `result-card` 改用 `var(--token, hsl(...))` 与 `color-mix`，原生兼容宿主项目的 `oklch`、`hsl`、`rgb`、`#hex` 等任意颜色空间。
+- **Tailwind 4 语法与视觉一致性校准**：预重构 `input-count` 以同时识别前缀 `!` 与 Tailwind 4 后缀 `!` 重要修饰符；适配官方原语裸 CSS 变量方括号语法；保留 React 18 `forwardRef` 结构；校准阴影、圆角与焦点轮廓阶梯以维持既有视觉与交互一致性。
+- **真实 Tailwind 4 安装冒烟校验**：升级 `pnpm registry:smoke` 临时宿主项目至 Tailwind CSS 4 + `tw-animate-css` + Vite，并新增样式编译检查，确保无 JS 配置的宿主项目安装分发项后类型检查与 CSS 构建双双通过。
+- **兼容说明**：主分支单轨演进为 Tailwind CSS 4 基线；旧版 Tailwind 3 宿主项目请通过 `#v0.3.0` 发布标签锁定。
+
 ## 0.3.0
 
 - **设计系统升级（Precision Workbench）**：重构演示站与文档站的冷中性色板、8px 圆角、制图网格舞台、等宽数字对齐（`tabular-nums`）与深色模式对比度。

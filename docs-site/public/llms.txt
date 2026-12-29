@@ -1,16 +1,16 @@
 # Jing UI
 
-> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 3 + TypeScript + Radix UI）。当前版本：v0.3.0。
+> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 4 + TypeScript + Radix UI）。当前版本：v0.4.0。旧版 Tailwind CSS 3 宿主项目请锁定 `#v0.3.0`。
 
 ## 安装方式
 
 在已执行 `shadcn init` 且配置 `components.json` 的宿主项目中，直接通过 GitHub Registry 安装：
 
 ```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.3.0
+pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.4.0
 ```
 
-自有依赖已固定到同一发布标签（如 `#v0.3.0`），CLI 会一并安装所需官方原语和 npm 依赖。
+自有依赖已固定到同一发布标签（如 `#v0.4.0`），CLI 会一并安装所需官方原语和 npm 依赖。
 
 ## 关键文档
 

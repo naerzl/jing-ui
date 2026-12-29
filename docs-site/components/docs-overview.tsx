@@ -72,7 +72,7 @@ export function DocsOverview() {
             <span className="hero-badge-sep" aria-hidden="true" />
             <span>{PUBLIC_COMPONENT_IDS.length} 个公开源码组件</span>
             <span className="hero-badge-sep" aria-hidden="true" />
-            <span>React 18 · Tailwind 3</span>
+            <span>React 18 · Tailwind 4</span>
           </div>
           <h1 className="hero-title">
             面向中文中后台的
@@ -107,7 +107,7 @@ export function DocsOverview() {
           <div>
             <h2>真实可交互工作台</h2>
             <p>
-              下方 iframe 直接运行仓库内的 React 18 / Tailwind 3
+              下方 iframe 直接运行仓库内的 React 18 / Tailwind 4
               分发源码，试试新建订单、展开筛选栏、排序或点击订单号复制。
             </p>
           </div>

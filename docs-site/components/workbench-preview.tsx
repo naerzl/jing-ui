@@ -175,7 +175,7 @@ export function WorkbenchPreview({ demoUrl }: { demoUrl: string }) {
         <span>
           <span className="preview-status-dot" data-ready={ready} />
           {ready
-            ? '实时运行 React 18 / Tailwind 3 分发源码'
+            ? '实时运行 React 18 / Tailwind 4 分发源码'
             : failed
               ? '预览未加载'
               : '正在连接预览'}

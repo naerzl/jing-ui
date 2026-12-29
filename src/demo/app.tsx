@@ -520,7 +520,7 @@ function Catalog() {
 
       <footer className="border-t border-border bg-card px-4 py-8 text-center text-xs text-muted-foreground md:px-8">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
-          <span>Jing UI · MIT License · React 18 & Tailwind CSS 3 基线</span>
+          <span>Jing UI · MIT License · React 18 & Tailwind CSS 4 基线</span>
           <div className="flex items-center gap-4">
             <a className="hover:text-foreground" href={docsUrl}>
               文档站
