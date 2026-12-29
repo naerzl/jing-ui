@@ -5,6 +5,7 @@ import { type ColumnDef, DataTable } from '../business/data-table'
 import { Input } from '../ui/input'
 import { MoneyText } from '../ui/money-text'
 import { getPaginationItems, Pagination } from '../ui/pagination'
+import { Textarea } from '../ui/textarea'
 
 describe('MoneyText', () => {
   it('converts huge integer cents without losing precision', () => {
@@ -105,6 +106,41 @@ describe('Input', () => {
 
     fireEvent.change(numberInput, { target: { value: '12' } })
     expect(onChange).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Textarea', () => {
+  it('forwards both Tailwind 4 trailing ! and legacy leading ! layout classes to the count wrapper', () => {
+    const { rerender } = render(
+      <Textarea
+        aria-label="备注"
+        maxLength={100}
+        showCount
+        className="w-64! md:max-w-sm! flex-1! md:grow! bg-background"
+      />,
+    )
+
+    const trailingWrapper = screen.getByLabelText('备注').parentElement
+    expect(trailingWrapper).toHaveClass(
+      'w-64!',
+      'md:max-w-sm!',
+      'flex-1!',
+      'md:grow!',
+    )
+    expect(trailingWrapper).not.toHaveClass('bg-background')
+
+    rerender(
+      <Textarea
+        aria-label="备注"
+        maxLength={100}
+        showCount
+        className="!min-w-40 md:!flex-1 bg-background"
+      />,
+    )
+
+    const leadingWrapper = screen.getByLabelText('备注').parentElement
+    expect(leadingWrapper).toHaveClass('!min-w-40', 'md:!flex-1')
+    expect(leadingWrapper).not.toHaveClass('bg-background')
   })
 })
 

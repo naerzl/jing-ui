@@ -21,12 +21,10 @@ export type WithInputCountProps = {
 }
 
 function getBaseClassName(className: string) {
-  const importantClassName = className.startsWith('!')
-    ? className.slice(1)
-    : className
-  const parts = importantClassName.split(':')
+  const parts = className.split(':')
+  const rawBaseClassName = parts[parts.length - 1] ?? className
 
-  return parts[parts.length - 1] ?? importantClassName
+  return rawBaseClassName.replace(/^!|!$/g, '')
 }
 
 function isInputCountWrapperClassName(className: string) {
