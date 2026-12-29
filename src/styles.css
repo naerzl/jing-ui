@@ -1,104 +1,130 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 220 43% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 43% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 43% 11%;
-    --secondary: 218 24% 95%;
-    --secondary-foreground: 220 35% 18%;
-    --muted: 220 22% 96%;
-    --muted-foreground: 216 18% 39%;
-    --border: 220 18% 91%;
-    --input: 220 18% 91%;
-    --destructive: 0 68% 48%;
-    --destructive-foreground: 0 0% 100%;
+    --background: hsl(210 20% 98%);
+    --foreground: hsl(220 43% 11%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(220 43% 11%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(220 43% 11%);
+    --secondary: hsl(218 24% 95%);
+    --secondary-foreground: hsl(220 35% 18%);
+    --muted: hsl(220 22% 96%);
+    --muted-foreground: hsl(216 18% 39%);
+    --border: hsl(220 18% 91%);
+    --input: hsl(220 18% 91%);
+    --destructive: hsl(0 68% 48%);
+    --destructive-foreground: hsl(0 0% 100%);
     --radius: 0.5rem;
 
-    --primary: 228 82% 55%;
-    --primary-foreground: 0 0% 100%;
-    --accent: 226 88% 96%;
-    --accent-foreground: 228 70% 42%;
-    --ring: 228 82% 55%;
+    --primary: hsl(228 82% 55%);
+    --primary-foreground: hsl(0 0% 100%);
+    --accent: hsl(226 88% 96%);
+    --accent-foreground: hsl(228 70% 42%);
+    --ring: hsl(228 82% 55%);
 
-    --success: 158 64% 30%;
-    --warning: 34 86% 36%;
-    --info: 214 78% 44%;
-    --neutral: 216 18% 42%;
+    --success: hsl(158 64% 30%);
+    --warning: hsl(34 86% 36%);
+    --info: hsl(214 78% 44%);
+    --neutral: hsl(216 18% 42%);
   }
 
   :root[data-accent="orange"] {
-    --primary: 17 78% 49%;
-    --accent: 22 92% 94%;
-    --accent-foreground: 17 76% 30%;
-    --ring: 17 78% 49%;
+    --primary: hsl(17 78% 49%);
+    --accent: hsl(22 92% 94%);
+    --accent-foreground: hsl(17 76% 30%);
+    --ring: hsl(17 78% 49%);
   }
 
   :root[data-accent="forest"] {
-    --primary: 158 64% 30%;
-    --accent: 152 38% 92%;
-    --accent-foreground: 158 64% 22%;
-    --ring: 158 64% 30%;
+    --primary: hsl(158 64% 30%);
+    --accent: hsl(152 38% 92%);
+    --accent-foreground: hsl(158 64% 22%);
+    --ring: hsl(158 64% 30%);
   }
 
   :root[data-accent="violet"] {
-    --primary: 258 56% 53%;
-    --accent: 256 84% 95%;
-    --accent-foreground: 258 56% 35%;
-    --ring: 258 56% 53%;
+    --primary: hsl(258 56% 53%);
+    --accent: hsl(256 84% 95%);
+    --accent-foreground: hsl(258 56% 35%);
+    --ring: hsl(258 56% 53%);
   }
 
   :root.dark {
-    --background: 220 20% 6%;
-    --foreground: 220 22% 96%;
-    --card: 222 21% 10%;
-    --card-foreground: 220 22% 96%;
-    --popover: 222 21% 10%;
-    --popover-foreground: 220 22% 96%;
-    --secondary: 220 22% 14%;
-    --secondary-foreground: 220 22% 92%;
-    --muted: 220 22% 13%;
-    --muted-foreground: 218 15% 65%;
-    --border: 221 20% 18%;
-    --input: 221 20% 18%;
-    --destructive: 0 75% 65%;
-    --destructive-foreground: 0 22% 12%;
-    --primary: 224 94% 74%;
-    --primary-foreground: 224 44% 12%;
-    --accent: 223 36% 20%;
-    --accent-foreground: 224 92% 86%;
-    --ring: 224 94% 74%;
+    --background: hsl(220 20% 6%);
+    --foreground: hsl(220 22% 96%);
+    --card: hsl(222 21% 10%);
+    --card-foreground: hsl(220 22% 96%);
+    --popover: hsl(222 21% 10%);
+    --popover-foreground: hsl(220 22% 96%);
+    --secondary: hsl(220 22% 14%);
+    --secondary-foreground: hsl(220 22% 92%);
+    --muted: hsl(220 22% 13%);
+    --muted-foreground: hsl(218 15% 65%);
+    --border: hsl(221 20% 18%);
+    --input: hsl(221 20% 18%);
+    --destructive: hsl(0 75% 65%);
+    --destructive-foreground: hsl(0 22% 12%);
+    --primary: hsl(224 94% 74%);
+    --primary-foreground: hsl(224 44% 12%);
+    --accent: hsl(223 36% 20%);
+    --accent-foreground: hsl(224 92% 86%);
+    --ring: hsl(224 94% 74%);
 
-    --success: 156 58% 62%;
-    --warning: 38 90% 66%;
-    --info: 212 90% 72%;
-    --neutral: 218 15% 65%;
+    --success: hsl(156 58% 62%);
+    --warning: hsl(38 90% 66%);
+    --info: hsl(212 90% 72%);
+    --neutral: hsl(218 15% 65%);
   }
 
   :root.dark[data-accent="orange"] {
-    --primary: 23 95% 70%;
-    --accent: 19 32% 22%;
-    --accent-foreground: 23 95% 84%;
-    --ring: 23 95% 70%;
+    --primary: hsl(23 95% 70%);
+    --accent: hsl(19 32% 22%);
+    --accent-foreground: hsl(23 95% 84%);
+    --ring: hsl(23 95% 70%);
   }
 
   :root.dark[data-accent="forest"] {
-    --primary: 156 58% 62%;
-    --accent: 156 28% 20%;
-    --accent-foreground: 156 58% 82%;
-    --ring: 156 58% 62%;
+    --primary: hsl(156 58% 62%);
+    --accent: hsl(156 28% 20%);
+    --accent-foreground: hsl(156 58% 82%);
+    --ring: hsl(156 58% 62%);
   }
 
   :root.dark[data-accent="violet"] {
-    --primary: 258 84% 76%;
-    --accent: 258 28% 22%;
-    --accent-foreground: 258 84% 88%;
-    --ring: 258 84% 76%;
+    --primary: hsl(258 84% 76%);
+    --accent: hsl(258 28% 22%);
+    --accent-foreground: hsl(258 84% 88%);
+    --ring: hsl(258 84% 76%);
   }
 
   * {
@@ -115,13 +141,26 @@
       "Inter", "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
       "Microsoft YaHei", sans-serif;
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 @layer utilities {
   .workbench-grid-bg {
     background-image:
-      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        transparent 1px
+      );
     background-size: 36px 36px;
     mask-image: radial-gradient(
       ellipse 88% 72% at 50% 0%,
@@ -135,7 +174,7 @@ html[data-preview="true"],
 html[data-preview="true"] body {
   min-height: 0;
   overflow: hidden;
-  background: hsl(var(--card));
+  background: var(--card);
 }
 
 .preview-canvas {
