@@ -1,0 +1,55 @@
+# Jing UI
+
+> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 3 + TypeScript + Radix UI）。当前版本：v0.3.0。
+
+## 安装方式
+
+在已执行 `shadcn init` 且配置 `components.json` 的宿主项目中，直接通过 GitHub Registry 安装：
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.3.0
+```
+
+自有依赖已固定到同一发布标签（如 `#v0.3.0`），CLI 会一并安装所需官方原语和 npm 依赖。
+
+## 关键文档
+
+- 文档首页: https://naerzl.github.io/jing-ui/docs/
+- 快速开始与安装: https://naerzl.github.io/jing-ui/docs/installation/
+- 页面组合实践: https://naerzl.github.io/jing-ui/docs/blocks/
+- 主题与语义令牌: https://naerzl.github.io/jing-ui/docs/theming/
+- 更新日志与迁移指引: https://naerzl.github.io/jing-ui/docs/changelog/
+- 架构方案: https://naerzl.github.io/jing-ui/docs/architecture/
+- 交互演示站: https://naerzl.github.io/jing-ui/
+- 分发清单: https://github.com/naerzl/jing-ui/blob/main/registry.json
+
+## 公开分发项（18 个）
+
+### 覆写原语（安装会覆盖宿主同名 `@ui/<name>.tsx`）
+- `input`: 单位后缀、字数统计与数值输入过滤
+- `textarea`: 可选字数统计文本域
+- `select`: 可清空 Radix Select
+- `table`: 支持滚动容器类名的表格基础原语
+
+### 通用组件
+- `multi-select`: 搜索、批量选择与清空的受控多选器
+- `date-picker`: 基于官方 Calendar 的 `DatePicker` 与 `DateRangePicker`（含快捷预设）
+- `desc-list`: 1–4 列跨列描述列表
+- `copyable-text`: 内置无依赖反馈的可复制文本（支持 `copyText` 与展示分离）
+- `money-text`: 字符串大数精度分转元金额展示
+- `time-text`: 绝对时间、相对时间与空值占位
+- `steps`: 可访问行内或卡片式流程步骤
+- `pagination`: 页码、省略号、每页条数与不确定总数分页
+- `status-tag`: 语义状态标签（soft / solid / outline）
+- `empty-state`: 可组合图标、说明与操作的空状态
+- `result-card`: 四种语义状态的结果卡片
+
+### 业务块（安装至 `@components/business/`）
+- `page-header`: 无路由耦合页头业务块
+- `filter-bar`: 组合式表单筛选栏（`<FilterBar>` + `<FilterBarItem>`）
+- `data-table`: Schema 驱动业务表格（排序、选择、固定列、分页、加载/空状态）
+
+## 非公开条目（保留兼容安装，不推荐新接入）
+- `input-count`（内部辅助项）: 被 `input` 与 `textarea` 自动依赖
+- `counted-input`（已废弃）: 请改用 `input` 的 `showCount` 与 `unit`
+- `counted-textarea`（已废弃）: 请改用 `textarea` 的 `showCount`

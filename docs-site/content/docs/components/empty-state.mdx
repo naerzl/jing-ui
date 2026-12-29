@@ -3,12 +3,6 @@ title: Empty State
 description: 可组合的空状态，图标、说明与操作由调用方提供。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/empty-state
-```
-
 ## 使用方法
 
 ```tsx
@@ -19,4 +13,12 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/empty-state
 />
 ```
 
-`title` 必填；`description`、`icon`、`action`、`className` 可选。默认使用 Lucide `Inbox` 图标。操作按钮由调用方自行导入并处理业务行为。
+## 属性
+
+| Prop          | 类型        | 默认              | 说明                         |
+| ------------- | ----------- | ----------------- | ---------------------------- |
+| `title`       | `ReactNode` | 必填              | 空状态主标题                 |
+| `description` | `ReactNode` | 未设置            | 解释空白原因与下一步说明     |
+| `icon`        | `ReactNode` | Lucide `Inbox`    | 自定义插图或图标             |
+| `action`      | `ReactNode` | 未设置            | 操作按钮插槽                 |
+| `className`   | `string`    | 未设置            | 容器类名                     |

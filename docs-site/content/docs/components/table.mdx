@@ -3,12 +3,6 @@ title: Table
 description: 表格基础元素，额外提供 wrapperClassName 控制横向滚动容器。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/table
-```
-
 ## 使用方法
 
 ```tsx
@@ -26,4 +20,11 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/table
 </Table>
 ```
 
-与常见 shadcn Table API 相同。还导出 `TableFooter` 和 `TableCaption`。此项是 `DataTable` 的直接依赖；安装业务表格时会自动带入。
+## 属性
+
+| Prop               | 类型     | 默认   | 说明                             |
+| ------------------ | -------- | ------ | -------------------------------- |
+| `wrapperClassName` | `string` | 未设置 | 作用于外层 `overflow-auto` 容器  |
+| `className`        | `string` | 未设置 | 作用于 `<table>` 元素            |
+
+完整导出 `Table`、`TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`。此项是 `DataTable` 的直接依赖；安装业务表格时会自动带入。

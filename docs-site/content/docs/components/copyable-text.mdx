@@ -1,0 +1,38 @@
+---
+title: Copyable Text
+description: 内置无依赖复制反馈的可复制文本，支持展示文案与实际复制内容分离、截断及失败回调。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/copyable-text
+```
+
+## 使用方法
+
+```tsx
+<CopyableText showCopiedLabel>ORD-20261229-98412</CopyableText>
+<CopyableText copyText="13812348899" onCopy={(text) => toast.success(`已复制 ${text}`)}>
+  138****8899
+</CopyableText>
+<CopyableText truncate className="max-w-xs">
+  jing_live_sk_98a76c54d3e2f10987654321abcdef
+</CopyableText>
+```
+
+## 属性
+
+| Prop              | 类型                                                    | 说明                                                       |
+| ----------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
+| `children`        | `ReactNode`                                             | 展示内容；未传 `copyText` 且为字符串/数字时作为复制内容    |
+| `copyText`        | `string`                                                | 实际写入剪贴板的文本，适用于脱敏展示场景                   |
+| `truncate`        | `boolean`                                               | 单行省略截断，并附带 `title` 悬停提示                      |
+| `resetDelay`      | `number`                                                | 状态复位毫秒数，默认 `2000`                                |
+| `showCopiedLabel` | `boolean`                                               | 复制成功/失败后是否在图标旁展示短文案，默认 `false`        |
+| `labels`          | `{ copy?: string; copied?: string; copyFailed?: string }` | 覆写无障碍与反馈文案（默认中文）                           |
+| `onCopy`          | `(text: string) => void`                                | 复制成功回调，可按需联动宿主项目的 Toast                   |
+| `onCopyError`     | `(error: unknown) => void`                              | 复制失败回调                                               |
+| `disabled`        | `boolean`                                               | 禁用复制按钮                                               |
+
+优先使用 `navigator.clipboard.writeText`，在不可用或受限环境下自动降级为离屏 `textarea` + `document.execCommand('copy')`；两者均失败时切换为错误态并触发 `onCopyError`。

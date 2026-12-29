@@ -1,0 +1,48 @@
+---
+title: Page Header
+description: 面向列表页与详情页的无路由耦合页头业务块，统一面包屑、返回、状态徽标、操作区与底部槽。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/page-header
+```
+
+## 使用方法
+
+```tsx
+import { PageHeader } from '@/components/business/page-header'
+
+<PageHeader
+  title="订单详情"
+  description="查看结算信息、状态变更与操作记录。"
+  badge={<StatusTag tone="success">已完成</StatusTag>}
+  breadcrumb={<Breadcrumb>...</Breadcrumb>}
+  onBack={() => navigate(-1)}
+  actions={
+    <>
+      <Button variant="outline">导出账单</Button>
+      <Button>重新开票</Button>
+    </>
+  }
+/>
+```
+
+## 属性
+
+| Prop          | 类型                 | 说明                                     |
+| ------------- | -------------------- | ---------------------------------------- |
+| `title`       | `ReactNode`          | 必填，页面主标题                         |
+| `description` | `ReactNode`          | 标题下方的补充说明                       |
+| `badge`       | `ReactNode`          | 标题旁的状态标识位，常配合 `StatusTag`   |
+| `breadcrumb`  | `ReactNode`          | 面包屑插槽，不绑定任何路由库             |
+| `onBack`      | `() => void`         | 传入时渲染默认返回按钮                   |
+| `back`        | `ReactNode`          | 自定义返回节点，优先于 `onBack`          |
+| `actions`     | `ReactNode`          | 右侧操作按钮区，窄屏自动换行             |
+| `footer`      | `ReactNode`          | 底部扩展槽，适合放置详情页 Tab 栏        |
+| `bordered`    | `boolean`            | 是否显示底部分隔线，默认 `true`          |
+| `headingAs`   | `'h1' \| 'h2' \| 'h3'` | 标题语义标签，默认 `'h1'`              |
+| `labels`      | `{ back?: string }`  | 覆写默认返回按钮无障碍标签，默认 `'返回'` |
+
+组件不耦合路由或权限状态；跳转与按钮显隐由宿主项目控制。

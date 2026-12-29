@@ -3,12 +3,6 @@ title: Status Tag
 description: 语义状态标签，安装时会同时带入 status-tag.css。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/status-tag
-```
-
 ## 使用方法
 
 ```tsx
@@ -16,4 +10,15 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/status-tag
 <StatusTag tone="warning" variant="outline">待处理</StatusTag>
 ```
 
-`tone`：`success`、`warning`、`danger`、`info`、`neutral`、`primary`，默认 `neutral`。`variant`：`soft`（默认）、`solid`、`outline`。`dot` 默认显示，可用 `icon` 替换。使用 `--success`、`--warning`、`--info` 等语义变量，并内置回退色；状态必须保留可读文案。
+## 属性
+
+| Prop        | 类型                                                                | 默认        | 说明                     |
+| ----------- | ------------------------------------------------------------------- | ----------- | ------------------------ |
+| `children`  | `ReactNode`                                                         | 必填        | 明确表达状态的可读文案   |
+| `tone`      | `'success' \| 'warning' \| 'danger' \| 'info' \| 'neutral' \| 'primary'` | `'neutral'` | 语义色调                 |
+| `variant`   | `'soft' \| 'solid' \| 'outline'`                                    | `'soft'`    | 视觉风格                 |
+| `dot`       | `boolean`                                                           | `true`      | 是否显示前导圆点         |
+| `icon`      | `ReactNode`                                                         | 未设置      | 自定义图标（替代圆点）   |
+| `className` | `string`                                                            | 未设置      | 自定义类名               |
+
+读取宿主 `--success`、`--warning`、`--info` 等语义变量并内置回退色。

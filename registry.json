@@ -7,7 +7,7 @@
       "name": "counted-input",
       "type": "registry:ui",
       "title": "Counted Input",
-      "description": "带字数统计和可选单位后缀的输入框。",
+      "description": "[已废弃] 请改用覆写原语 input 的 showCount 与 unit 属性。",
       "registryDependencies": ["input"],
       "files": [
         {
@@ -21,7 +21,7 @@
       "name": "counted-textarea",
       "type": "registry:ui",
       "title": "Counted Textarea",
-      "description": "支持受控与非受控值的字数统计文本域。",
+      "description": "[已废弃] 请改用覆写原语 textarea 的 showCount 属性。",
       "registryDependencies": ["textarea"],
       "files": [
         {
@@ -105,7 +105,7 @@
       "name": "input-count",
       "type": "registry:ui",
       "title": "Input Count",
-      "description": "输入计数共享辅助组件。",
+      "description": "[内部辅助项] Input 与 Textarea 共用的字数计数辅助组件。",
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -120,7 +120,7 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "来源项目输入框：单位后缀、字数统计、数值输入约束。",
-      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.2.3"],
+      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.3.0"],
       "files": [
         {
           "path": "src/registry/ui/input.tsx",
@@ -134,7 +134,7 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "来源项目文本域：可选字数统计。",
-      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.2.3"],
+      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.3.0"],
       "files": [
         {
           "path": "src/registry/ui/textarea.tsx",
@@ -166,7 +166,7 @@
       "registryDependencies": [
         "button",
         "utils",
-        "naerzl/jing-ui/select#v0.2.3"
+        "naerzl/jing-ui/select#v0.3.0"
       ],
       "dependencies": ["lucide-react", "class-variance-authority@^0.7.1"],
       "files": [
@@ -263,9 +263,9 @@
         "checkbox",
         "tooltip",
         "utils",
-        "naerzl/jing-ui/table#v0.2.3",
-        "naerzl/jing-ui/pagination#v0.2.3",
-        "naerzl/jing-ui/empty-state#v0.2.3"
+        "naerzl/jing-ui/table#v0.3.0",
+        "naerzl/jing-ui/pagination#v0.3.0",
+        "naerzl/jing-ui/empty-state#v0.3.0"
       ],
       "dependencies": ["@tanstack/react-table@^8.21.3", "lucide-react"],
       "files": [
@@ -273,6 +273,71 @@
           "path": "src/registry/business/data-table.tsx",
           "type": "registry:component",
           "target": "@components/business/data-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copyable-text",
+      "type": "registry:ui",
+      "title": "Copyable Text",
+      "description": "内置无依赖反馈的可复制文本，支持展示与复制分离、截断及失败回调。",
+      "registryDependencies": ["utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/copyable-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/copyable-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "基于官方 Calendar 的单日与范围日期选择器，支持快捷预设与清空。",
+      "registryDependencies": ["button", "calendar", "popover", "utils"],
+      "dependencies": [
+        "date-fns@^4.4.0",
+        "react-day-picker@^10.0.3",
+        "lucide-react",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "src/registry/ui/date-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/date-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "page-header",
+      "type": "registry:component",
+      "title": "Page Header",
+      "description": "无路由耦合的列表页/详情页页头业务块，支持面包屑、返回、状态徽标与操作区。",
+      "registryDependencies": ["button", "utils"],
+      "dependencies": ["lucide-react", "class-variance-authority@^0.7.1"],
+      "files": [
+        {
+          "path": "src/registry/business/page-header.tsx",
+          "type": "registry:component",
+          "target": "@components/business/page-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter Bar",
+      "description": "组合式筛选栏业务块，支持回车查询、响应式多列与自动折叠展开。",
+      "registryDependencies": ["button", "utils"],
+      "dependencies": ["lucide-react", "class-variance-authority@^0.7.1"],
+      "files": [
+        {
+          "path": "src/registry/business/filter-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/business/filter-bar.tsx"
         }
       ]
     }

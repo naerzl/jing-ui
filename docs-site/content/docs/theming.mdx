@@ -1,32 +1,79 @@
 ---
-title: 主题与颜色
-description: 组件只依赖语义令牌，主色、明暗和状态色都由宿主应用决定。
+title: 主题与语义令牌
+description: 组件仅依赖语义令牌，主色、明暗模式与状态色均由宿主应用控制。
 ---
 
-组件使用语义令牌，主题色由宿主应用决定。演示站提供钴蓝、橘红、森林绿、紫罗兰四套主色，同时支持浅色、深色和跟随系统。
+Jing UI 采用 **Precision Workbench** 冷中性基准，并提供钴蓝（默认）、橘红、森林绿、紫罗兰四套主色，同时完整支持浅色、深色与跟随系统。
 
-## 演示站实现
+## 基础语义令牌
 
-- `src/styles.css` 定义基础 shadcn 变量和 `[data-accent]` 调色板。
-- `src/theme/theme-provider.tsx` 管理模式和主色，并保存到 `localStorage`。
-- 选择主题时仅改 CSS 变量；组件不会维护第二套颜色样式。
+在宿主项目的全局 CSS 中定义以下 HSL 变量（数值不含 `hsl()` 包裹，便于 Tailwind 透明度修饰符生效）：
 
-文档站沿用同一套色值，只把它们映射到 fumadocs 的 `--color-fd-*` 变量，见 `docs-site/app/global.css`。
+| 令牌                        | 浅色值           | 深色值           | 用途                 |
+| --------------------------- | ---------------- | ---------------- | -------------------- |
+| `--background`              | `210 20% 98%`    | `220 20% 6%`     | 页面背景画布         |
+| `--foreground`              | `220 43% 11%`    | `220 22% 96%`    | 主文字               |
+| `--card`                    | `0 0% 100%`      | `222 21% 10%`    | 卡片与组件表面       |
+| `--muted`                   | `220 22% 96%`    | `220 22% 13%`    | 辅助背景与表头       |
+| `--muted-foreground`        | `216 18% 39%`    | `218 15% 65%`    | 次要文字与占位符     |
+| `--border` / `--input`      | `220 18% 91%`    | `221 20% 18%`    | 分隔线与表单边框     |
+| `--radius`                  | `0.5rem`         | `0.5rem`         | 基础圆角（8px）      |
 
-## 目标项目接入
+## 状态语义色
 
-已有 shadcn 项目安装组件后，会沿用其 `--primary`、`--primary-foreground`、`--accent`、`--ring` 等变量。想切换主色，可以在自己的全局 CSS 中覆盖变量：
+`StatusTag` 与 `ResultCard` 额外读取以下令牌（宿主项目未定义时会使用内置回退色）：
+
+| 令牌        | 浅色值          | 深色值          |
+| ----------- | --------------- | --------------- |
+| `--success` | `158 64% 30%`   | `156 58% 62%`   |
+| `--warning` | `34 86% 36%`    | `38 90% 66%`    |
+| `--info`    | `214 78% 44%`   | `212 90% 72%`   |
+| `--neutral` | `216 18% 42%`   | `218 15% 65%`   |
+
+## 切换品牌主色
+
+只需覆盖 `--primary`、`--accent`、`--accent-foreground` 与 `--ring`：
+
+| 预设     | 浅色 `--primary` | 深色 `--primary` |
+| -------- | ---------------- | ---------------- |
+| 钴蓝     | `228 82% 55%`    | `224 94% 74%`    |
+| 橘红     | `17 78% 49%`     | `23 95% 70%`     |
+| 森林绿   | `158 64% 30%`    | `156 58% 62%`    |
+| 紫罗兰   | `258 56% 53%`    | `258 84% 76%`    |
 
 ```css
 :root[data-accent='forest'] {
-  --primary: 155 69% 30%;
+  --primary: 158 64% 30%;
   --primary-foreground: 0 0% 100%;
-  --accent: 150 35% 92%;
-  --accent-foreground: 155 68% 22%;
-  --ring: 155 69% 30%;
+  --accent: 152 38% 92%;
+  --accent-foreground: 158 64% 22%;
+  --ring: 158 64% 30%;
 }
 ```
 
-Tailwind 3 的颜色映射需使用 `hsl(var(--primary) / <alpha-value>)` 等形式。若应用已有十六进制令牌，先在自身主题层建立 shadcn 语义别名，避免让分发组件依赖项目专用的 `text-1`、`surface`、`primary-500` 等名称。
+## Tailwind 3 颜色映射
 
-`StatusTag` 与 `ResultCard` 额外读取 `--success`、`--warning`、`--info`；没有定义时会使用组件内置回退色。颜色只是辅助信息，文案仍需明确表达状态。
+```ts
+const color = (token: string) => `hsl(var(--${token}) / <alpha-value>)`
+
+export default {
+  darkMode: ['class'],
+  theme: {
+    extend: {
+      colors: {
+        background: color('background'),
+        foreground: color('foreground'),
+        border: color('border'),
+        input: color('input'),
+        ring: color('ring'),
+        primary: { DEFAULT: color('primary'), foreground: color('primary-foreground') },
+        muted: { DEFAULT: color('muted'), foreground: color('muted-foreground') },
+        accent: { DEFAULT: color('accent'), foreground: color('accent-foreground') },
+        card: { DEFAULT: color('card'), foreground: color('card-foreground') },
+      },
+    },
+  },
+}
+```
+
+颜色仅作辅助区分，状态标签与结果反馈必须保留清晰的可读文案。

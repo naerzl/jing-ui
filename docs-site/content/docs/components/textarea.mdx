@@ -3,16 +3,20 @@ title: Textarea
 description: 原生文本域 Props 与可选字数统计，仅适配语义样式类。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/textarea
-```
-
 ## 使用方法
 
 ```tsx
 <Textarea maxLength={120} showCount placeholder="补充说明" />
 ```
 
-`showCount` 为 `true` 且指定数值型 `maxLength` 时显示计数。受控与非受控值都能更新计数；超过上限由原生 `maxLength` 限制。其他属性与原生 `textarea` 相同。
+## 属性
+
+| Prop           | 类型               | 默认    | 说明                                   |
+| -------------- | ------------------ | ------- | -------------------------------------- |
+| `showCount`    | `boolean`          | `false` | 与数值型 `maxLength` 同时传入时显示计数 |
+| `maxLength`    | `number`           | 未设置  | 最大字符数限制                         |
+| `value`        | `string`           | 未设置  | 受控值                                 |
+| `defaultValue` | `string`           | 未设置  | 非受控初始值                           |
+| `className`    | `string`           | 未设置  | 作用于文本域元素（尺寸类同步外层容器） |
+
+支持受控与非受控值，其余属性、`ref` 与 `onChange` 均沿用原生 `<textarea>`。

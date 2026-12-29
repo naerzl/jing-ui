@@ -79,6 +79,8 @@ for (const file of files) {
 
 if (!existsSync(path.join(dist, 'api', 'search')))
   errors.push('缺少静态搜索索引')
+if (!existsSync(path.join(dist, 'llms.txt')))
+  errors.push('缺少 llms.txt 索引文件')
 if (errors.length) throw new Error([...new Set(errors)].join('\n'))
 console.log(
   `已验证 ${files.length} 个文档页面、${registry.items.length} 个组件预览及静态资源链接`,

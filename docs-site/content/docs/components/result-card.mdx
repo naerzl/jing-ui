@@ -3,12 +3,6 @@ title: Result Card
 description: 成功、警告、错误和信息的整块结果反馈。
 ---
 
-## 安装
-
-```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/result-card
-```
-
 ## 使用方法
 
 ```tsx
@@ -19,4 +13,15 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/result-card
 />
 ```
 
-`title` 必填；`variant` 为 `success`（默认）、`warning`、`danger`、`info`；`description`、`icon`、`children`、`className` 可选。色值读取宿主的 `--success`、`--warning`、`--destructive`、`--info`，并提供回退值。迁入时将状态颜色映射到可切换的语义变量。
+## 属性
+
+| Prop          | 类型                                           | 默认        | 说明                                |
+| ------------- | ---------------------------------------------- | ----------- | ----------------------------------- |
+| `title`       | `ReactNode`                                    | 必填        | 结果标题                            |
+| `variant`     | `'success' \| 'warning' \| 'danger' \| 'info'` | `'success'` | 语义状态                            |
+| `description` | `ReactNode`                                    | 未设置      | 补充说明                            |
+| `icon`        | `ReactNode`                                    | 随状态默认  | 自定义图标                          |
+| `children`    | `ReactNode`                                    | 未设置      | 额外操作区或详情内容                |
+| `className`   | `string`                                       | 未设置      | 容器类名                            |
+
+安装时会同时带入 `result-card.css`，读取宿主 `--success`、`--warning`、`--destructive`、`--info` 语义令牌并内置回退色。

@@ -2,8 +2,17 @@ import { RotateCcw } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { type ColumnDef, DataTable } from '@/registry/business/data-table'
+import { FilterBar, FilterBarItem } from '@/registry/business/filter-bar'
+import { PageHeader } from '@/registry/business/page-header'
+import { CopyableText } from '@/registry/ui/copyable-text'
 import { CountedInput } from '@/registry/ui/counted-input'
 import { CountedTextarea } from '@/registry/ui/counted-textarea'
+import {
+  DatePicker,
+  DateRangePicker,
+  type DateRangeValue,
+  DEFAULT_DATE_RANGE_PRESETS,
+} from '@/registry/ui/date-picker'
 import { DescList } from '@/registry/ui/desc-list'
 import { EmptyState } from '@/registry/ui/empty-state'
 import { Input } from '@/registry/ui/input'
@@ -534,16 +543,206 @@ function DataTableExample() {
   )
 }
 
+function DatePickerExample() {
+  const [date, setDate] = useState<Date | undefined>(() => new Date())
+  const [range, setRange] = useState<DateRangeValue | undefined>()
+  return (
+    <div className="grid w-full max-w-md gap-5">
+      <ExampleField label="单日选择" htmlFor="example-date-picker">
+        <DatePicker
+          id="example-date-picker"
+          value={date}
+          onChange={setDate}
+          presets={[
+            { label: '今天', value: () => new Date() },
+            {
+              label: '7 天后',
+              value: () => new Date(Date.now() + 7 * 86400000),
+            },
+          ]}
+        />
+      </ExampleField>
+      <ExampleField label="日期范围" htmlFor="example-date-range-picker">
+        <DateRangePicker
+          id="example-date-range-picker"
+          value={range}
+          onChange={setRange}
+          presets={DEFAULT_DATE_RANGE_PRESETS}
+        />
+      </ExampleField>
+    </div>
+  )
+}
+
+function CopyableTextExample() {
+  const [lastCopied, setLastCopied] = useState('')
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      <div className="grid gap-1.5">
+        <span className="text-xs text-muted-foreground">订单编号</span>
+        <CopyableText showCopiedLabel onCopy={(text) => setLastCopied(text)}>
+          ORD-20261229-98412
+        </CopyableText>
+      </div>
+      <div className="grid gap-1.5">
+        <span className="text-xs text-muted-foreground">
+          脱敏展示 + 复制原文
+        </span>
+        <CopyableText
+          copyText="13812348899"
+          onCopy={(text) => setLastCopied(text)}
+        >
+          138****8899
+        </CopyableText>
+      </div>
+      <div className="grid gap-1.5">
+        <span className="text-xs text-muted-foreground">超长文本截断</span>
+        <CopyableText
+          truncate
+          className="max-w-xs"
+          onCopy={(text) => setLastCopied(text)}
+        >
+          jing_live_sk_98a76c54d3e2f10987654321abcdef
+        </CopyableText>
+      </div>
+      {lastCopied ? (
+        <p className="text-xs text-muted-foreground">
+          最近复制：<code className="font-mono">{lastCopied}</code>
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function PageHeaderExample() {
+  const [message, setMessage] = useState('')
+  return (
+    <div className="w-full rounded-xl border bg-background px-5">
+      <PageHeader
+        title="订单详情"
+        description="查看结算信息、状态变更与操作记录。"
+        badge={<StatusTag tone="success">已完成</StatusTag>}
+        breadcrumb={
+          <nav aria-label="面包屑" className="flex items-center gap-1.5">
+            <span>订单管理</span>
+            <span>/</span>
+            <span className="text-foreground">ORD-98412</span>
+          </nav>
+        }
+        onBack={() => setMessage('已触发返回回调')}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMessage('已触发导出账单')}
+            >
+              导出账单
+            </Button>
+            <Button size="sm" onClick={() => setMessage('已触发重新开票')}>
+              重新开票
+            </Button>
+          </>
+        }
+        footer={
+          message ? (
+            <p className="text-xs text-muted-foreground">{message}</p>
+          ) : (
+            <div className="flex gap-4 text-xs font-medium text-muted-foreground">
+              <span className="border-b-2 border-primary pb-1 text-foreground">
+                概览
+              </span>
+              <span>支付记录</span>
+              <span>操作日志</span>
+            </div>
+          )
+        }
+      />
+    </div>
+  )
+}
+
+function FilterBarExample() {
+  const [keyword, setKeyword] = useState('')
+  const [status, setStatus] = useState('')
+  const [owner, setOwner] = useState('')
+  const [range, setRange] = useState<DateRangeValue | undefined>()
+  const [result, setResult] = useState('修改条件后点击查询或按回车。')
+
+  return (
+    <div className="grid w-full gap-3">
+      <FilterBar
+        columns={3}
+        visibleCount={2}
+        onSubmit={() =>
+          setResult(
+            `已查询：关键词=${keyword || '全部'}，状态=${status || '全部'}，负责人=${owner || '全部'}`,
+          )
+        }
+        onReset={() => {
+          setKeyword('')
+          setStatus('')
+          setOwner('')
+          setRange(undefined)
+          setResult('已重置筛选条件。')
+        }}
+      >
+        <FilterBarItem label="关键词" htmlFor="filter-keyword">
+          <Input
+            id="filter-keyword"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="输入名称或编号"
+          />
+        </FilterBarItem>
+        <FilterBarItem label="状态" htmlFor="filter-status">
+          <Select allowClear value={status} onValueChange={setStatus}>
+            <SelectTrigger id="filter-status">
+              <SelectValue placeholder="全部状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="active">启用中</SelectItem>
+                <SelectItem value="paused">已暂停</SelectItem>
+                <SelectItem value="archived">已归档</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </FilterBarItem>
+        <FilterBarItem label="负责人" htmlFor="filter-owner">
+          <Input
+            id="filter-owner"
+            value={owner}
+            onChange={(event) => setOwner(event.target.value)}
+            placeholder="输入负责人"
+          />
+        </FilterBarItem>
+        <FilterBarItem label="创建时间" htmlFor="filter-range" colSpan={2}>
+          <DateRangePicker
+            id="filter-range"
+            value={range}
+            onChange={setRange}
+            presets={DEFAULT_DATE_RANGE_PRESETS}
+          />
+        </FilterBarItem>
+      </FilterBar>
+      <p className="text-xs text-muted-foreground">{result}</p>
+    </div>
+  )
+}
+
 const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   input: InputExample,
   textarea: TextareaExample,
   select: SelectExample,
   'multi-select': MultiSelectExample,
+  'date-picker': DatePickerExample,
   'counted-input': CountedInputExample,
   'counted-textarea': CountedTextareaExample,
   'input-count': InputCountExample,
   table: TableExample,
   'desc-list': DescListExample,
+  'copyable-text': CopyableTextExample,
   'money-text': MoneyTextExample,
   'time-text': TimeTextExample,
   steps: StepsExample,
@@ -551,6 +750,8 @@ const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   'status-tag': StatusTagExample,
   'empty-state': EmptyStateExample,
   'result-card': ResultCardExample,
+  'page-header': PageHeaderExample,
+  'filter-bar': FilterBarExample,
   'data-table': DataTableExample,
 }
 

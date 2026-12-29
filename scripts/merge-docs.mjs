@@ -38,7 +38,14 @@ if (!(await exists(distDir))) {
   throw new Error('找不到 dist，请先运行 pnpm build')
 }
 
-for (const entry of ['docs', '_next', 'api', 'icon.svg', 'fonts-license.txt']) {
+for (const entry of [
+  'docs',
+  '_next',
+  'api',
+  'icon.svg',
+  'fonts-license.txt',
+  'llms.txt',
+]) {
   const source = path.join(outDir, entry)
   if (!(await exists(source))) continue
   const target = path.join(distDir, entry)

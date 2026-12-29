@@ -67,7 +67,7 @@ export function MoneyText({
   }
 
   return (
-    <span className={cn(className)}>
+    <span className={cn('tabular-nums', className)}>
       <span className="text-muted-foreground mr-0.5">{currency}</span>
       {formatNumber(str, fractionDigits)}
     </span>

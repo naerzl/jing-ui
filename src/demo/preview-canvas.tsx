@@ -2,10 +2,22 @@ import { useEffect, useRef } from 'react'
 import { useTheme } from '@/theme/theme-provider'
 import { COMPONENT_CATALOG, type ComponentId } from './component-catalog'
 import { ComponentExample } from './component-examples'
+import { WorkbenchExample } from './workbench-example'
 
-export function PreviewCanvas({ name }: { name: ComponentId }) {
+export type PreviewTarget = ComponentId | 'workbench'
+
+const WORKBENCH_DEFAULT_HEIGHT = 600
+
+export function PreviewCanvas({ name }: { name: PreviewTarget }) {
   const canvasRef = useRef<HTMLElement>(null)
   const { setAccent, setMode } = useTheme()
+  const isWorkbench = name === 'workbench'
+  const minHeight = isWorkbench
+    ? WORKBENCH_DEFAULT_HEIGHT
+    : COMPONENT_CATALOG[name].height
+  const label = isWorkbench
+    ? '订单工作台组合预览'
+    : `${COMPONENT_CATALOG[name].title} 交互预览`
 
   useEffect(() => {
     const parentOrigin = document.referrer
@@ -44,8 +56,7 @@ export function PreviewCanvas({ name }: { name: ComponentId }) {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const baseHeight =
-          canvasRef.current?.getBoundingClientRect().height ??
-          COMPONENT_CATALOG[name].height
+          canvasRef.current?.getBoundingClientRect().height ?? minHeight
         const overlays = Array.from(
           document.querySelectorAll('[data-radix-popper-content-wrapper]'),
         )
@@ -87,16 +98,17 @@ export function PreviewCanvas({ name }: { name: ComponentId }) {
       window.removeEventListener('resize', reportSize)
       delete document.documentElement.dataset.preview
     }
-  }, [name, setAccent, setMode])
+  }, [name, minHeight, setAccent, setMode])
 
   return (
     <main
       ref={canvasRef}
       className="preview-canvas"
-      style={{ minHeight: COMPONENT_CATALOG[name].height }}
-      aria-label={`${COMPONENT_CATALOG[name].title} 交互预览`}
+      data-preview-wide={isWorkbench ? 'true' : undefined}
+      style={{ minHeight }}
+      aria-label={label}
     >
-      <ComponentExample name={name} />
+      {isWorkbench ? <WorkbenchExample /> : <ComponentExample name={name} />}
     </main>
   )
 }

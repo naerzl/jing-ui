@@ -1,0 +1,48 @@
+---
+title: 更新日志与迁移指南
+description: 各版本核心变更、废弃项说明与升级步骤。
+---
+
+## v0.3.0
+
+- **设计系统升级（Precision Workbench）**：重构演示站与文档站的冷中性色板、8px 圆角、制图网格舞台、等宽数字对齐（`tabular-nums`）与深色模式对比度。
+- **文档启动页与使用文档补齐**：新增真实可交互「订单工作台」预览、多包管理器 + 版本锁定 `InstallCommand` 组件、快速开始指南、页面组合实践、`llms.txt` AI 索引以及全部组件完整 Props 表。
+- **新增 4 个中后台闭环分发项**：`copyable-text`、`date-picker`（含 `DateRangePicker` 与快捷预设）、`page-header`、`filter-bar`。
+- **领域模型与架构决策**：沉淀 `GLOSSARY.md` 与 `docs/adr/0001`～`0005`，明确 4 层组件模型。
+- **重叠收敛**：为 `input`、`textarea`、`select`、`table` 增加「覆写官方原语」徽标与覆盖提醒；将 `counted-input` / `counted-textarea` 标记为废弃项并移出公开目录（保留直链与 `registry.json`）；将 `input-count` 降为内部辅助项。
+- **质量与 CI 升级**：接入 Vitest + Testing Library 核心交互单测（已随 `pnpm check` 在 GitHub Actions 执行），并新增独立的 `pnpm registry:smoke` 临时宿主安装冒烟脚本。
+
+### 从 `counted-input` / `counted-textarea` 迁移
+
+```tsx
+// 迁移前（已废弃）
+<CountedInput maxLength={24} unit="字" defaultValue="Jing UI" />
+<CountedTextarea maxLength={120} defaultValue="说明文字" />
+
+// 迁移后（推荐）
+<Input showCount maxLength={24} unit="字" defaultValue="Jing UI" />
+<Textarea showCount maxLength={120} defaultValue="说明文字" />
+```
+
+覆写原语 `Input` 使用 flex 容器包裹输入框与后缀/计数器，避免了旧方案固定右侧内边距导致的文本遮挡问题。
+
+## v0.2.3
+
+- 文档站改用 Fumadocs（Next.js 16 + fumadocs 16），提供侧栏、目录、静态搜索与 iframe 主题同步。
+- `DataTable` 分页页脚支持窄屏换行。
+
+## v0.2.2
+
+- 分页器显式声明官方 `Button` 所需的 `class-variance-authority`。
+
+## v0.2.1
+
+- 将 registry 内部自有依赖锁定到同一发布标签。
+
+## v0.2.0
+
+- 从来源项目迁入 `Input`、`Textarea`、可清空 `Select`、`Pagination`、`Table`、`DescList`、`MoneyText`、`TimeText`、`ResultCard` 与 `DataTable`，并修复 `MoneyText` 大数分转元精度。
+
+## v0.1.0
+
+- 建立 GitHub shadcn registry 与首批 6 个通用组件实现。

@@ -1,0 +1,62 @@
+---
+title: Date Picker
+description: 组合官方 shadcn Calendar 的单日与日期范围选择器，支持快捷预设与一键清空。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/date-picker
+```
+
+安装时会一并拉取官方 `button`、`calendar`、`popover` 原语及 `date-fns`、`react-day-picker` 依赖。
+
+## 使用方法
+
+```tsx
+import {
+  DatePicker,
+  DateRangePicker,
+  DEFAULT_DATE_RANGE_PRESETS,
+} from '@/components/ui/date-picker'
+
+<DatePicker value={date} onChange={setDate} />
+
+<DateRangePicker
+  value={range}
+  onChange={setRange}
+  presets={DEFAULT_DATE_RANGE_PRESETS}
+/>
+```
+
+## 属性
+
+### `DatePicker`
+
+| Prop           | 类型                                           | 说明                                            |
+| -------------- | ---------------------------------------------- | ----------------------------------------------- |
+| `value`        | `Date \| undefined`                            | 受控日期值                                      |
+| `defaultValue` | `Date \| undefined`                            | 非受控初始日期                                  |
+| `onChange`     | `(date: Date \| undefined) => void`            | 选中或清空日期时触发                            |
+| `placeholder`  | `string`                                       | 占位文案，默认 `'选择日期'`                     |
+| `formatStr`    | `string`                                       | `date-fns` 展示格式，默认 `'yyyy-MM-dd'`        |
+| `allowClear`   | `boolean`                                      | 是否显示清空按钮，默认 `true`                   |
+| `presets`      | `readonly DatePreset[]`                        | 快捷选项，支持传入 `Date` 或惰性工厂函数        |
+| `disabledDate` | `(date: Date) => boolean`                      | 禁用指定日期                                    |
+| `locale`       | `Locale`                                       | `date-fns` 区域设置，默认 `zhCN`                |
+| `labels`       | `{ clear?: string; presetsHeading?: string }`  | 覆写清空按钮无障碍标签与预设标题                |
+
+### `DateRangePicker`
+
+除以下差异外，其余属性与 `DatePicker` 一致：
+
+| Prop             | 类型                                            | 说明                                       |
+| ---------------- | ----------------------------------------------- | ------------------------------------------ |
+| `value`          | `{ from?: Date; to?: Date } \| undefined`       | 受控日期范围                               |
+| `defaultValue`   | `{ from?: Date; to?: Date } \| undefined`       | 非受控初始范围                             |
+| `onChange`       | `(range: DateRangeValue \| undefined) => void`  | 范围变化或清空时触发                       |
+| `separator`      | `string`                                        | 起止日期分隔符，默认 `' 至 '`              |
+| `numberOfMonths` | `number`                                        | 同时展示的月份数，默认 `2`                 |
+| `presets`        | `readonly DateRangePreset[]`                    | 可直接传入导出的 `DEFAULT_DATE_RANGE_PRESETS` |
+
+值类型采用原生 `Date`，与 `react-day-picker` 零转换对接。清空按钮与触发器保持兄弟节点结构，避免非法嵌套 `<button>`。

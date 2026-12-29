@@ -1,0 +1,233 @@
+---
+title: 页面组合实践
+description: 用 Jing UI 的业务块与通用组件快速拼装标准列表页、详情页与操作结果页。
+---
+
+Jing UI 的核心设计目标是支撑中文 B 端中后台最常见的三类页面闭环。下方代码均直接基于仓库公开分发项，无路由、权限或 API 请求耦合。
+
+## 1. 标准列表页
+
+组合：`PageHeader` + `FilterBar` + `FilterBarItem` + `DataTable` + `DateRangePicker` + `CopyableText` + `MoneyText` + `TimeText` + `StatusTag`。
+
+```tsx
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { DataTable, type ColumnDef } from '@/components/business/data-table'
+import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
+import { PageHeader } from '@/components/business/page-header'
+import { CopyableText } from '@/components/ui/copyable-text'
+import {
+  DateRangePicker,
+  DEFAULT_DATE_RANGE_PRESETS,
+  type DateRangeValue,
+} from '@/components/ui/date-picker'
+import { Input } from '@/components/ui/input'
+import { MoneyText } from '@/components/ui/money-text'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { StatusTag } from '@/components/ui/status-tag'
+import { TimeText } from '@/components/ui/time-text'
+
+type Order = {
+  id: string
+  customer: string
+  amountCents: string
+  status: 'paid' | 'pending'
+  createdAt: string
+}
+
+export function OrderListPage() {
+  const [keyword, setKeyword] = useState('')
+  const [status, setStatus] = useState('')
+  const [range, setRange] = useState<DateRangeValue | undefined>()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+
+  const columns: ColumnDef<Order>[] = [
+    {
+      key: 'id',
+      title: '订单编号',
+      render: (row) => <CopyableText>{row.id}</CopyableText>,
+    },
+    { key: 'customer', title: '客户', dataIndex: 'customer' },
+    {
+      key: 'amountCents',
+      title: '金额',
+      align: 'right',
+      sorter: true,
+      render: (row) => <MoneyText value={row.amountCents} fromCents />,
+    },
+    {
+      key: 'status',
+      title: '状态',
+      render: (row) => (
+        <StatusTag tone={row.status === 'paid' ? 'success' : 'warning'}>
+          {row.status === 'paid' ? '已结算' : '待支付'}
+        </StatusTag>
+      ),
+    },
+    {
+      key: 'createdAt',
+      title: '下单时间',
+      render: (row) => <TimeText value={row.createdAt} mode="both" />,
+    },
+  ]
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="订单管理"
+        description="查询、筛选并导出订单结算记录。"
+        actions={<Button>新建订单</Button>}
+      />
+      <FilterBar
+        columns={3}
+        visibleCount={2}
+        onSubmit={() => setPage(1)}
+        onReset={() => {
+          setKeyword('')
+          setStatus('')
+          setRange(undefined)
+          setPage(1)
+        }}
+      >
+        <FilterBarItem label="关键词" htmlFor="kw">
+          <Input
+            id="kw"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="订单号或客户名称"
+          />
+        </FilterBarItem>
+        <FilterBarItem label="状态" htmlFor="st">
+          <Select allowClear value={status} onValueChange={setStatus}>
+            <SelectTrigger id="st">
+              <SelectValue placeholder="全部状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="paid">已结算</SelectItem>
+              <SelectItem value="pending">待支付</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterBarItem>
+        <FilterBarItem label="下单日期" htmlFor="rg" colSpan={2}>
+          <DateRangePicker
+            id="rg"
+            value={range}
+            onChange={setRange}
+            presets={DEFAULT_DATE_RANGE_PRESETS}
+          />
+        </FilterBarItem>
+      </FilterBar>
+      <DataTable
+        columns={columns}
+        data={[]}
+        rowKey="id"
+        pagination={{
+          page,
+          pageSize,
+          total: 0,
+          onChange: (nextPage, nextSize) => {
+            setPage(nextPage)
+            setPageSize(nextSize)
+          },
+        }}
+      />
+    </div>
+  )
+}
+```
+
+> 真实可交互版本见 [文档首页的订单工作台](/docs/)。
+
+## 2. 标准详情页
+
+组合：`PageHeader` + `DescList` + `CopyableText` + `MoneyText` + `TimeText` + `StatusTag` + `Steps`。
+
+```tsx
+import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/business/page-header'
+import { CopyableText } from '@/components/ui/copyable-text'
+import { DescList } from '@/components/ui/desc-list'
+import { MoneyText } from '@/components/ui/money-text'
+import { StatusTag } from '@/components/ui/status-tag'
+import { Steps } from '@/components/ui/steps'
+import { TimeText } from '@/components/ui/time-text'
+
+export function OrderDetailPage({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="订单详情"
+        badge={<StatusTag tone="success">已完成</StatusTag>}
+        description="结算已到账，发票已推送至企业邮箱。"
+        onBack={onBack}
+        actions={<Button variant="outline">下载账单</Button>}
+      />
+      <Steps
+        current={2}
+        variant="cards"
+        items={[
+          { title: '下单', description: '已确认订单内容' },
+          { title: '支付', description: '完成对公转账' },
+          { title: '完成', description: '已开具电子发票' },
+        ]}
+      />
+      <DescList
+        bordered
+        column={2}
+        items={[
+          {
+            label: '订单编号',
+            value: <CopyableText showCopiedLabel>ORD-20261229-9841</CopyableText>,
+          },
+          {
+            label: '联系人电话',
+            value: <CopyableText copyText="13812348899">138****8899</CopyableText>,
+          },
+          {
+            label: '订单金额',
+            value: <MoneyText value="2680000" fromCents />,
+          },
+          {
+            label: '完成时间',
+            value: <TimeText value="2026-12-29T10:30:00+08:00" mode="both" />,
+          },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+## 3. 空状态与操作结果页
+
+组合：`EmptyState` + `ResultCard` + `Button`。
+
+```tsx
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ResultCard } from '@/components/ui/result-card'
+
+export function FeedbackExamples() {
+  return (
+    <div className="grid gap-6">
+      <EmptyState
+        title="还没有创建项目"
+        description="先新建一个项目空间，再邀请协作成员。"
+        action={<Button>创建项目</Button>}
+      />
+      <ResultCard
+        variant="success"
+        title="提交成功"
+        description="审批单已进入财务复核队列，预计 1 个工作日内完成。"
+      />
+    </div>
+  )
+}
+```

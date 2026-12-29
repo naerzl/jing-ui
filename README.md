@@ -12,7 +12,7 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/input
 pnpm dlx shadcn@latest add naerzl/jing-ui/data-table
 ```
 
-也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.2.3`。自有组件依赖也固定到同一标签，CLI 会一并安装。安装 `input`、`textarea`、`select`、`table` 会覆盖目标项目中的同名组件；先检查目标项目已有的定制。
+也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.3.0`。自有组件依赖也固定到同一标签，CLI 会一并安装。标注为「覆写官方原语」的 `input`、`textarea`、`select`、`table` 会覆盖目标项目中的同名组件；先检查目标项目已有的定制。
 
 ## 本地运行
 
@@ -21,15 +21,17 @@ pnpm install
 pnpm --dir docs-site install
 pnpm dev          # 组件演示站，http://localhost:5173
 pnpm docs:dev     # 文档站，http://localhost:3000/docs
-pnpm check
+pnpm check            # TypeScript、Biome、Vitest 单测与 docs-site 类型检查
+pnpm test             # Vitest + Testing Library 交互单测
 pnpm registry:validate
-pnpm build        # 演示站
-pnpm build:docs   # 文档站静态导出
+pnpm registry:smoke   # 临时宿主项目本地映射 shadcn add 安装与 TS 校验
+pnpm build            # 演示站
+pnpm build:docs       # 文档站静态导出
 ```
 
 文档站使用独立依赖。两个开发服务同时运行时，文档页面会嵌入 Vite 提供的组件预览；预览与演示站共用示例。
 
-演示站：<https://naerzl.github.io/jing-ui/>，文档站：<https://naerzl.github.io/jing-ui/docs/>。文档由 [fumadocs](https://github.com/fuma-nama/fumadocs) 驱动，内容源是 `docs-site/content/docs` 下的 MDX。原项目盘点和迁移状态见 [来源项目组件盘点](https://naerzl.github.io/jing-ui/docs/source-inventory/)。当前有 17 个 registry 条目，其中 6 个是首版新实现、10 个是从原项目迁入的组件、1 个是输入计数辅助项；包含 `DataTable` 业务组件。
+演示站：<https://naerzl.github.io/jing-ui/>，文档站：<https://naerzl.github.io/jing-ui/docs/>。文档由 [fumadocs](https://github.com/fuma-nama/fumadocs) 驱动，内容源是 `docs-site/content/docs` 下的 MDX。原项目盘点和迁移状态见 [来源项目组件盘点](https://naerzl.github.io/jing-ui/docs/source-inventory/)。当前 `registry.json` 包含 21 个分发项，其中公开目录展示 18 个（4 个覆写原语、11 个通用组件、3 个业务块），另有 1 个内部辅助项（`input-count`）和 2 个过渡期废弃项（`counted-input`、`counted-textarea`）。术语定义见 [GLOSSARY.md](./GLOSSARY.md)，架构决策见 `docs/adr/`。
 
 ## 架构
 

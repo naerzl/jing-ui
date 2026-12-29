@@ -1,0 +1,65 @@
+---
+title: Filter Bar
+description: 组合式列表页筛选栏业务块，内置表单回车查询、响应式多列栅格与自动折叠展开。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/filter-bar
+```
+
+`FilterBar` 采用组合式容器设计，安装时不会强制拉取 `input`、`select`、`multi-select` 或 `date-picker` 等子组件。
+
+## 使用方法
+
+```tsx
+import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
+
+<FilterBar
+  columns={3}
+  visibleCount={2}
+  loading={loading}
+  onSubmit={handleSearch}
+  onReset={handleReset}
+>
+  <FilterBarItem label="关键词" htmlFor="keyword">
+    <Input id="keyword" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+  </FilterBarItem>
+  <FilterBarItem label="状态" htmlFor="status">
+    <Select allowClear value={status} onValueChange={setStatus}>...</Select>
+  </FilterBarItem>
+  <FilterBarItem label="创建时间" htmlFor="range" colSpan={2}>
+    <DateRangePicker id="range" value={range} onChange={setRange} />
+  </FilterBarItem>
+</FilterBar>
+```
+
+## 属性
+
+### `FilterBar`
+
+| Prop                | 类型                                                                               | 说明                                     |
+| ------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------- |
+| `onSubmit`          | `() => void`                                                                       | 点击查询或输入框回车时触发               |
+| `onReset`           | `() => void`                                                                       | 点击重置时触发                           |
+| `columns`           | `1 \| 2 \| 3 \| 4`                                                                 | 桌面端网格列数，默认 `3`                 |
+| `visibleCount`      | `number`                                                                           | 折叠态最多展示的筛选项数量，超出显示展开 |
+| `defaultCollapsed`  | `boolean`                                                                          | 非受控初始折叠状态，默认 `true`          |
+| `collapsed`         | `boolean`                                                                          | 受控折叠状态                             |
+| `onCollapsedChange` | `(collapsed: boolean) => void`                                                     | 折叠状态切换回调                         |
+| `loading`           | `boolean`                                                                          | 加载态：禁用操作并展示旋转图标           |
+| `showReset`         | `boolean`                                                                          | 是否显示重置按钮，默认随 `onReset` 显示  |
+| `extraActions`      | `ReactNode`                                                                        | 动作区额外按钮插槽                       |
+| `labels`            | `{ submit?; reset?; expand?; collapse?; region? }`                                 | 覆写查询、重置、展开/收起及无障碍区域名  |
+
+### `FilterBarItem`
+
+| Prop       | 类型       | 说明                         |
+| ---------- | ---------- | ---------------------------- |
+| `label`    | `ReactNode` | 筛选项标签                  |
+| `htmlFor`  | `string`   | 关联输入控件 ID              |
+| `colSpan`  | `1 \| 2`   | 跨列数，适合日期范围等宽控件 |
+| `children` | `ReactNode` | 任意输入或自定义筛选控件    |
+
+根节点使用 `<form role="search">`，确保回车提交与读屏语义符合无障碍预期，同时兼容 React 18。

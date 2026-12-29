@@ -6,8 +6,10 @@ import {
 } from 'fumadocs-ui/layouts/docs/page'
 import { createRelativeLink } from 'fumadocs-ui/mdx'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ComponentPreview } from '@/components/component-preview'
+import { InstallCommand } from '@/components/install-command'
 import { getMDXComponents } from '@/components/mdx'
 import { site } from '@/lib/site'
 import { source } from '@/lib/source'
@@ -24,6 +26,7 @@ export default async function Page(props: {
   if (!page) notFound()
 
   const MDX = page.data.body
+  const isHome = !slug || slug.length === 0
   const componentName =
     slug?.[0] === 'components' && slug.length === 2 && isComponentId(slug[1])
       ? slug[1]
@@ -34,12 +37,32 @@ export default async function Page(props: {
     : page.data.toc
 
   return (
-    <DocsPage toc={toc} full={page.data.full} className="jing-docs-page">
+    <DocsPage
+      toc={isHome ? [] : toc}
+      full={isHome || page.data.full}
+      className={isHome ? 'jing-docs-page jing-docs-home' : 'jing-docs-page'}
+    >
       {info && (
         <div className="component-page-meta">
-          <span>{info.category}</span>
+          <span className="component-page-meta-tags">
+            <span>{info.category}</span>
+            {info.tier === 'override' && (
+              <span className="tier-badge tier-badge-override">
+                覆写官方原语
+              </span>
+            )}
+            {info.tier === 'business' && (
+              <span className="tier-badge tier-badge-business">业务块</span>
+            )}
+            {info.tier === 'helper' && (
+              <span className="tier-badge">内部辅助项</span>
+            )}
+            {info.deprecated && (
+              <span className="tier-badge tier-badge-deprecated">已废弃</span>
+            )}
+          </span>
           <a
-            href={`${site.github}/blob/main/src/registry/${componentName === 'data-table' ? 'business' : 'ui'}/${componentName}.tsx`}
+            href={`${site.github}/blob/main/src/registry/${info.tier === 'business' ? 'business' : 'ui'}/${componentName}.tsx`}
             target="_blank"
             rel="noreferrer"
           >
@@ -47,12 +70,34 @@ export default async function Page(props: {
           </a>
         </div>
       )}
-      <div className="docs-page-intro">
-        <DocsTitle>{page.data.title}</DocsTitle>
-        <DocsDescription>{page.data.description}</DocsDescription>
-      </div>
+      {!isHome && (
+        <div className="docs-page-intro">
+          <DocsTitle>{page.data.title}</DocsTitle>
+          <DocsDescription>{page.data.description}</DocsDescription>
+        </div>
+      )}
+      {info?.deprecated && (
+        <div className="component-notice component-notice-warning">
+          <strong>已废弃：</strong>
+          {info.deprecated.reason}{' '}
+          <Link href={`/docs/components/${info.deprecated.replacement}/`}>
+            查看替代组件 {COMPONENT_CATALOG[info.deprecated.replacement].title}{' '}
+            →
+          </Link>
+        </div>
+      )}
+      {info?.tier === 'override' && (
+        <div className="component-notice">
+          <strong>覆写官方原语：</strong>安装此分发项会覆盖宿主项目中同名的{' '}
+          <code>@ui/{componentName}.tsx</code>
+          ，执行前请确认本地是否已有定制改动。
+        </div>
+      )}
       {componentName && (
-        <ComponentPreview name={componentName} demoUrl={site.demo} />
+        <>
+          <InstallCommand item={componentName} showLabel />
+          <ComponentPreview name={componentName} demoUrl={site.demo} />
+        </>
       )}
       <DocsBody>
         <MDX
@@ -61,14 +106,16 @@ export default async function Page(props: {
           })}
         />
       </DocsBody>
-      <a
-        className="edit-doc-link"
-        href={`${site.github}/edit/main/docs-site/content/docs/${slug?.length ? (slug.length === 1 && slug[0] === 'components' ? 'components/index' : slug.join('/')) : 'index'}.mdx`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        帮助完善这篇文档 ↗
-      </a>
+      {!isHome && (
+        <a
+          className="edit-doc-link"
+          href={`${site.github}/edit/main/docs-site/content/docs/${slug?.length ? (slug.length === 1 && slug[0] === 'components' ? 'components/index' : slug.join('/')) : 'index'}.mdx`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          帮助完善这篇文档 ↗
+        </a>
+      )}
     </DocsPage>
   )
 }
