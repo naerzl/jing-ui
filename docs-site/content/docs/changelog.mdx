@@ -3,6 +3,18 @@ title: 更新日志与迁移指南
 description: 各版本核心变更、废弃项说明与升级步骤。
 ---
 
+## v0.4.0
+
+- **Tailwind CSS 4.3.5 基线升级**：根工作区与演示站切换为 `@tailwindcss/vite` 与 `tw-animate-css` CSS-first 配置，移除 `tailwind.config.ts`、`postcss.config.js` 与 `autoprefixer`；独立文档站同步对齐至 `4.3.5`。
+- **完整 CSS 颜色语义令牌契约（ADR-0006）**：语义令牌升级为完整 CSS 颜色值（兼容 `oklch(...)`、`hsl(...)`、`rgb(...)` 与 `#hex`），在 `@theme inline` 中直接映射 `var(--token)`；`status-tag` 与 `result-card` 通过 `var(--token, hsl(...))` 与 `color-mix` 消费。
+- **语法适配与视觉校准**：`input-count` 新增 Tailwind 4 后缀 `!` 重要修饰符识别；适配官方原语 CSS 变量方括号写法；保留 React 18 `forwardRef` 能力；校准阴影、圆角与焦点轮廓阶梯。
+- **真实 Tailwind 4 冒烟验证**：`pnpm registry:smoke` 升级为真实 Tailwind CSS 4 + Vite 临时宿主项目，校验 TypeScript 与 CSS 真实编译结果。
+
+### 从 `v0.3.0`（Tailwind 3）升级或锁定
+
+- **Tailwind 4 宿主项目**：安装命令改为使用 `#v0.4.0` 标签；在全局 CSS 中引入 `@import "tailwindcss";` 与 `@import "tw-animate-css";`，配置 `@custom-variant dark (&:is(.dark *));` 和 `@theme inline` 映射，并将 `:root` / `.dark` 中的语义令牌定义为完整 CSS 颜色值（如 `oklch(...)` 或 `hsl(...)`）。
+- **Tailwind 3 宿主项目**：主分支已单轨升级至 Tailwind CSS 4，旧版 Tailwind 3 宿主项目请继续锁定 `#v0.3.0` 发布标签，该标签将作为 Tailwind 3 最终兼容基线长期保留。
+
 ## v0.3.0
 
 - **设计系统升级（Precision Workbench）**：重构演示站与文档站的冷中性色板、8px 圆角、制图网格舞台、等宽数字对齐（`tabular-nums`）与深色模式对比度。

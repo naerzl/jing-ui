@@ -7,73 +7,84 @@ Jing UI 采用 **Precision Workbench** 冷中性基准，并提供钴蓝（默�
 
 ## 基础语义令牌
 
-在宿主项目的全局 CSS 中定义以下 HSL 变量（数值不含 `hsl()` 包裹，便于 Tailwind 透明度修饰符生效）：
+在宿主项目的全局 CSS 中以**完整 CSS 颜色值**定义以下语义令牌（推荐 `hsl(...)` 或标准 Tailwind 4 `shadcn init` 生成的 `oklch(...)`；组件同时原生兼容 `rgb(...)` 与 `#hex`）：
 
-| 令牌                        | 浅色值           | 深色值           | 用途                 |
-| --------------------------- | ---------------- | ---------------- | -------------------- |
-| `--background`              | `210 20% 98%`    | `220 20% 6%`     | 页面背景画布         |
-| `--foreground`              | `220 43% 11%`    | `220 22% 96%`    | 主文字               |
-| `--card`                    | `0 0% 100%`      | `222 21% 10%`    | 卡片与组件表面       |
-| `--muted`                   | `220 22% 96%`    | `220 22% 13%`    | 辅助背景与表头       |
-| `--muted-foreground`        | `216 18% 39%`    | `218 15% 65%`    | 次要文字与占位符     |
-| `--border` / `--input`      | `220 18% 91%`    | `221 20% 18%`    | 分隔线与表单边框     |
-| `--radius`                  | `0.5rem`         | `0.5rem`         | 基础圆角（8px）      |
+| 令牌                        | 浅色值                 | 深色值                 | 用途                 |
+| --------------------------- | ---------------------- | ---------------------- | -------------------- |
+| `--background`              | `hsl(210 20% 98%)`     | `hsl(220 20% 6%)`      | 页面背景画布         |
+| `--foreground`              | `hsl(220 43% 11%)`     | `hsl(220 22% 96%)`     | 主文字               |
+| `--card`                    | `hsl(0 0% 100%)`       | `hsl(222 21% 10%)`     | 卡片与组件表面       |
+| `--muted`                   | `hsl(220 22% 96%)`     | `hsl(220 22% 13%)`     | 辅助背景与表头       |
+| `--muted-foreground`        | `hsl(216 18% 39%)`     | `hsl(218 15% 65%)`     | 次要文字与占位符     |
+| `--border` / `--input`      | `hsl(220 18% 91%)`     | `hsl(221 20% 18%)`     | 分隔线与表单边框     |
+| `--radius`                  | `0.5rem`               | `0.5rem`               | 基础圆角（8px）      |
 
 ## 状态语义色
 
-`StatusTag` 与 `ResultCard` 额外读取以下令牌（宿主项目未定义时会使用内置回退色）：
+`StatusTag` 与 `ResultCard` 额外读取以下完整颜色语义令牌，并通过 `var(--token, hsl(...))` 与 `color-mix` 渲染（宿主项目未定义时会使用内置回退色）：
 
-| 令牌        | 浅色值          | 深色值          |
-| ----------- | --------------- | --------------- |
-| `--success` | `158 64% 30%`   | `156 58% 62%`   |
-| `--warning` | `34 86% 36%`    | `38 90% 66%`    |
-| `--info`    | `214 78% 44%`   | `212 90% 72%`   |
-| `--neutral` | `216 18% 42%`   | `218 15% 65%`   |
+| 令牌        | 浅色值                | 深色值                |
+| ----------- | --------------------- | --------------------- |
+| `--success` | `hsl(158 64% 30%)`    | `hsl(156 58% 62%)`    |
+| `--warning` | `hsl(34 86% 36%)`     | `hsl(38 90% 66%)`     |
+| `--info`    | `hsl(214 78% 44%)`    | `hsl(212 90% 72%)`    |
+| `--neutral` | `hsl(216 18% 42%)`    | `hsl(218 15% 65%)`    |
 
 ## 切换品牌主色
 
 只需覆盖 `--primary`、`--accent`、`--accent-foreground` 与 `--ring`：
 
-| 预设     | 浅色 `--primary` | 深色 `--primary` |
-| -------- | ---------------- | ---------------- |
-| 钴蓝     | `228 82% 55%`    | `224 94% 74%`    |
-| 橘红     | `17 78% 49%`     | `23 95% 70%`     |
-| 森林绿   | `158 64% 30%`    | `156 58% 62%`    |
-| 紫罗兰   | `258 56% 53%`    | `258 84% 76%`    |
+| 预设     | 浅色 `--primary`       | 深色 `--primary`       |
+| -------- | ---------------------- | ---------------------- |
+| 钴蓝     | `hsl(228 82% 55%)`     | `hsl(224 94% 74%)`     |
+| 橘红     | `hsl(17 78% 49%)`      | `hsl(23 95% 70%)`      |
+| 森林绿   | `hsl(158 64% 30%)`     | `hsl(156 58% 62%)`     |
+| 紫罗兰   | `hsl(258 56% 53%)`     | `hsl(258 84% 76%)`     |
 
 ```css
 :root[data-accent='forest'] {
-  --primary: 158 64% 30%;
-  --primary-foreground: 0 0% 100%;
-  --accent: 152 38% 92%;
-  --accent-foreground: 158 64% 22%;
-  --ring: 158 64% 30%;
+  --primary: hsl(158 64% 30%);
+  --primary-foreground: hsl(0 0% 100%);
+  --accent: hsl(152 38% 92%);
+  --accent-foreground: hsl(158 64% 22%);
+  --ring: hsl(158 64% 30%);
 }
 ```
 
-## Tailwind 3 颜色映射
+## Tailwind 4 CSS-first 颜色映射
 
-```ts
-const color = (token: string) => `hsl(var(--${token}) / <alpha-value>)`
+在 Tailwind CSS 4 宿主项目中无需 `tailwind.config.ts`，直接在全局 CSS 中配置 `@import`、`@custom-variant` 与 `@theme inline`：
 
-export default {
-  darkMode: ['class'],
-  theme: {
-    extend: {
-      colors: {
-        background: color('background'),
-        foreground: color('foreground'),
-        border: color('border'),
-        input: color('input'),
-        ring: color('ring'),
-        primary: { DEFAULT: color('primary'), foreground: color('primary-foreground') },
-        muted: { DEFAULT: color('muted'), foreground: color('muted-foreground') },
-        accent: { DEFAULT: color('accent'), foreground: color('accent-foreground') },
-        card: { DEFAULT: color('card'), foreground: color('card-foreground') },
-      },
-    },
-  },
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
 }
 ```
 
-颜色仅作辅助区分，状态标签与结果反馈必须保留清晰的可读文案。
+颜色仅作辅助区分，状态标签与结果反馈必须保留清晰的可读文案。旧版 Tailwind 3 宿主项目请锁定 `#v0.3.0` 发布标签以继续使用裸 HSL 通道值契约。

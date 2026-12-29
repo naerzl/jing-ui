@@ -12,7 +12,7 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/input
 pnpm dlx shadcn@latest add naerzl/jing-ui/data-table
 ```
 
-也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.3.0`。自有组件依赖也固定到同一标签，CLI 会一并安装。标注为「覆写官方原语」的 `input`、`textarea`、`select`、`table` 会覆盖目标项目中的同名组件；先检查目标项目已有的定制。
+也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.4.0`。自有组件依赖也固定到同一标签，CLI 会一并安装。标注为「覆写官方原语」的 `input`、`textarea`、`select`、`table` 会覆盖目标项目中的同名组件；先检查目标项目已有的定制。
 
 ## 本地运行
 
@@ -51,7 +51,7 @@ pnpm build:docs       # 文档站静态导出
 
 ## 技术基线
 
-组件与演示站以 React 18、TypeScript、Tailwind CSS 3、Radix 版 shadcn 组件和 Vite 构建，便于从现有 React 18 / Tailwind 3 项目迁移。仓库分发方式是源码 registry，不打包 npm 组件；未来可另增 Tailwind 4 / React 19 适配，而不改变组件的交互契约。
+组件与演示站以 React 18、TypeScript、Tailwind CSS 4（`tw-animate-css`、CSS-first 配置）、Radix 版 shadcn 组件和 Vite（`@tailwindcss/vite`）构建，继续保持 React 19 写法兼容。仓库分发方式是源码 registry，不打包 npm 组件；旧版 Tailwind 3 宿主项目可通过 `#v0.3.0` 发布标签锁定既有基线。
 
 文档站使用 Next.js 16 + fumadocs 16 + Tailwind CSS 4，运行在独立的 `docs-site` 依赖里。文档中的 iframe 预览运行实际分发组件，支持主题联动、宽度切换与重置。构建时通过 `GITHUB_PAGES=true DOCS_BASE_PATH=/jing-ui pnpm build:pages` 生成完整静态站；构建会验证全部组件文档、预览和资源链接。参见 [技术方案](https://naerzl.github.io/jing-ui/docs/architecture/)。
 
