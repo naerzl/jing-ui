@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import {
   existsSync,
@@ -18,6 +19,7 @@ const tscBin = path.resolve(repoRoot, 'node_modules/.bin/tsc')
 const tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'jing-ui-smoke-'))
 const registryDir = path.join(tmpRoot, 'r')
 const hostDir = path.join(tmpRoot, 'host')
+const hostViteBin = path.resolve(hostDir, 'node_modules/.bin/vite')
 
 const ITEMS_TO_INSTALL = [
   'data-table',
@@ -29,6 +31,8 @@ const ITEMS_TO_INSTALL = [
   'textarea',
   'select',
   'multi-select',
+  'status-tag',
+  'result-card',
 ]
 
 function run(cmd, args, cwd) {
@@ -80,6 +84,71 @@ function rewriteInternalDeps(dir, baseUrl) {
   }
 }
 
+const HOST_STYLES_CSS = `@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(220 43% 11%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(220 43% 11%);
+  --secondary: hsl(218 24% 95%);
+  --secondary-foreground: hsl(220 35% 18%);
+  --muted: hsl(220 22% 96%);
+  --muted-foreground: hsl(216 18% 39%);
+  --accent: hsl(226 88% 96%);
+  --accent-foreground: hsl(228 70% 42%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+`
+
 function scaffoldHost(dir) {
   mkdirSync(path.join(dir, 'src/lib'), { recursive: true })
   writeFileSync(
@@ -97,12 +166,15 @@ function scaffoldHost(dir) {
           'tailwind-merge': '^3.3.1',
         },
         devDependencies: {
+          '@tailwindcss/vite': '^4.3.5',
           '@types/node': '^22.18.12',
           '@types/react': '^18.2.0',
           '@types/react-dom': '^18.2.0',
-          tailwindcss: '^3.4.18',
-          'tailwindcss-animate': '^1.0.7',
+          '@vitejs/plugin-react': '^6.0.1',
+          tailwindcss: '^4.3.5',
+          'tw-animate-css': '^1.5.0',
           typescript: '^5.9.3',
+          vite: '^8.0.10',
         },
       },
       null,
@@ -137,17 +209,40 @@ function scaffoldHost(dir) {
     ),
   )
   writeFileSync(
-    path.join(dir, 'tailwind.config.ts'),
-    readFileSync(path.join(repoRoot, 'tailwind.config.ts'), 'utf8'),
+    path.join(dir, 'index.html'),
+    `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jing UI Smoke Host</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+`,
   )
   writeFileSync(
-    path.join(dir, 'postcss.config.js'),
-    readFileSync(path.join(repoRoot, 'postcss.config.js'), 'utf8'),
+    path.join(dir, 'vite.config.ts'),
+    `import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+const root = path.dirname(fileURLToPath(import.meta.url))
+
+export default defineConfig({
+  plugins: [tailwindcss(), react()],
+  resolve: {
+    alias: { '@': path.join(root, 'src') },
+  },
+})
+`,
   )
-  writeFileSync(
-    path.join(dir, 'src/styles.css'),
-    readFileSync(path.join(repoRoot, 'src/styles.css'), 'utf8'),
-  )
+  writeFileSync(path.join(dir, 'src/styles.css'), HOST_STYLES_CSS)
   writeFileSync(
     path.join(dir, 'src/lib/utils.ts'),
     readFileSync(path.join(repoRoot, 'src/lib/utils.ts'), 'utf8'),
@@ -163,7 +258,9 @@ import { CopyableText } from '@/components/ui/copyable-text'
 import { DatePicker, DateRangePicker, type DateRangeValue } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import { MultiSelect } from '@/components/ui/multi-select'
+import { ResultCard } from '@/components/ui/result-card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { StatusTag } from '@/components/ui/status-tag'
 import { Textarea } from '@/components/ui/textarea'
 
 type Row = { id: string; name: string }
@@ -200,6 +297,18 @@ export function SmokeApp() {
           <DateRangePicker value={range} onChange={setRange} />
         </FilterBarItem>
       </FilterBar>
+      <div>
+        <StatusTag tone="success" variant="soft">成功</StatusTag>
+        <StatusTag tone="warning" variant="solid">警告</StatusTag>
+        <StatusTag tone="danger" variant="outline">危险</StatusTag>
+        <StatusTag tone="info" variant="soft">信息</StatusTag>
+        <StatusTag tone="primary" variant="solid">主色</StatusTag>
+        <StatusTag tone="neutral" variant="outline">中性</StatusTag>
+      </div>
+      <ResultCard variant="success" title="操作成功" description="默认 fallback 颜色校验" />
+      <ResultCard variant="warning" title="警告" />
+      <ResultCard variant="danger" title="失败" />
+      <ResultCard variant="info" title="提示" />
       <CopyableText copyText="secret">****</CopyableText>
       <DataTable columns={columns} data={[{ id: '1', name: 'Item' }]} rowKey="id" />
     </div>
@@ -207,6 +316,67 @@ export function SmokeApp() {
 }
 `
   writeFileSync(path.join(dir, 'src/smoke-check.tsx'), code)
+  writeFileSync(
+    path.join(dir, 'src/main.tsx'),
+    `import { createRoot } from 'react-dom/client'
+import './styles.css'
+import { SmokeApp } from './smoke-check'
+
+const root = document.getElementById('root')
+if (root) {
+  createRoot(root).render(<SmokeApp />)
+}
+`,
+  )
+}
+
+function assertBuiltHost(dir) {
+  assert.equal(
+    existsSync(path.join(dir, 'tailwind.config.ts')),
+    false,
+    '临时宿主项目不应存在 tailwind.config.ts',
+  )
+  assert.equal(
+    existsSync(path.join(dir, 'postcss.config.js')),
+    false,
+    '临时宿主项目不应存在 postcss.config.js',
+  )
+
+  const assetsDir = path.join(dir, 'dist/assets')
+  assert.equal(
+    existsSync(assetsDir),
+    true,
+    'vite build 应生成 dist/assets 目录',
+  )
+  const cssFiles = readdirSync(assetsDir).filter((file) =>
+    file.endsWith('.css'),
+  )
+  assert.ok(cssFiles.length > 0, 'dist/assets 下至少应生成一个 CSS 文件')
+
+  const css = cssFiles
+    .map((file) => readFileSync(path.join(assetsDir, file), 'utf8'))
+    .join('\n')
+  assert.ok(css.trim().length > 0, '编译产出的 CSS 不应为空')
+  assert.ok(
+    css.includes('.jing-status-tag'),
+    '编译产物应包含 .jing-status-tag 样式规则',
+  )
+  assert.ok(
+    css.includes('.jing-result-icon'),
+    '编译产物应包含 .jing-result-icon 样式规则',
+  )
+  assert.ok(css.includes('color-mix'), '编译产物应包含 color-mix 表达式')
+  assert.ok(css.includes('oklch'), '编译产物应保留宿主项目的 oklch 语义令牌值')
+  assert.equal(
+    css.includes('hsl(var(--'),
+    false,
+    '编译产物不应包含非法的 hsl(var(-- 表达式',
+  )
+  assert.match(
+    css,
+    /animate-in|@keyframes\s+enter/,
+    '编译产物应包含 tw-animate-css 动效规则',
+  )
 }
 
 let server
@@ -222,8 +392,10 @@ try {
   await run(shadcnBin, ['add', '--yes', '--overwrite', ...urls], hostDir)
   writeSmokeUsage(hostDir)
   await run(tscBin, ['--noEmit'], hostDir)
+  await run(hostViteBin, ['build'], hostDir)
+  assertBuiltHost(hostDir)
   console.log(
-    `\n✅ 本地 registry 安装冒烟通过（${ITEMS_TO_INSTALL.length} 个分发项安装与 strict TS 检查成功）`,
+    `\n✅ 本地 registry 安装冒烟通过（${ITEMS_TO_INSTALL.length} 个分发项安装、strict TS 检查与 Tailwind CSS 4 编译校验成功）`,
   )
 } finally {
   if (server) {
