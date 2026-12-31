@@ -32,3 +32,6 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/pagination
 | `pageSizeOptions`             | `number[]`                 | `[10,20,50,100]` | 每页条数                           |
 | `hasNextPage`                 | `boolean`                  | 未设置           | 总数仅为下限时，控制下一页是否可用 |
 | `disabled`                    | `boolean`                  | `false`          | 禁用操作                           |
+| `labels`                      | `PaginationLabels`         | 见下方默认值     | 覆写上一页、下一页与每页条数的无障碍文案 |
+
+`labels` 支持 `previous`、`next` 与 `pageSize` 三个可选字段，默认值分别为 `上一页`、`下一页` 与 `每页条数`；未传写的字段保持默认中文文案。

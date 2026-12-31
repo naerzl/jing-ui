@@ -1,11 +1,11 @@
 .jing-result-icon {
-  --result-color: var(--success, hsl(150 62% 30%));
+  --result-color: var(--success, hsl(158 64% 30%));
   color: var(--result-color);
   background: color-mix(in srgb, var(--result-color) 12%, transparent);
 }
 
 .jing-result-icon[data-variant="warning"] {
-  --result-color: var(--warning, hsl(34 85% 35%));
+  --result-color: var(--warning, hsl(34 86% 36%));
 }
 
 .jing-result-icon[data-variant="danger"] {
@@ -13,5 +13,5 @@
 }
 
 .jing-result-icon[data-variant="info"] {
-  --result-color: var(--info, hsl(216 72% 43%));
+  --result-color: var(--info, hsl(214 78% 44%));
 }

@@ -7,7 +7,7 @@
 }
 
 .jing-upload-status[data-status="success"] {
-  color: var(--success, hsl(150 62% 30%));
+  color: var(--success, hsl(158 64% 30%));
 }
 
 .jing-upload-status[data-status="error"] {

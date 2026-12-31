@@ -17,6 +17,10 @@ function valueLength(value: React.ComponentProps<typeof Input>['value']) {
   return Array.isArray(value) ? value.join('').length : String(value).length
 }
 
+/**
+ * @deprecated 请改用覆写原语 `Input` 的 `showCount` 与 `unit` 属性。
+ * 安装本分发项会同时拉取并覆写宿主项目的 `@ui/input.tsx`。
+ */
 export const CountedInput = React.forwardRef<
   HTMLInputElement,
   CountedInputProps
