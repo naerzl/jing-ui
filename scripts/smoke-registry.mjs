@@ -22,28 +22,64 @@ const hostDir = path.join(tmpRoot, 'host')
 const hostViteBin = path.resolve(hostDir, 'node_modules/.bin/vite')
 
 const ITEMS_TO_INSTALL = [
-  'data-table',
-  'filter-bar',
-  'date-picker',
-  'confirm-dialog',
-  'image-viewer',
-  'metric-card',
-  'number-input',
-  'page-header',
-  'copyable-text',
-  'tag-input',
-  'timeline',
+  // 表单输入
   'input',
   'textarea',
   'select',
   'multi-select',
+  'date-picker',
+  'tag-input',
+  'number-input',
+  // 数据展示
+  'table',
+  'desc-list',
+  'copyable-text',
+  'money-text',
+  'time-text',
+  'timeline',
+  'image-viewer',
+  'metric-card',
+  // 导航流程
+  'steps',
+  'pagination',
+  // 状态反馈
   'status-tag',
+  'empty-state',
   'result-card',
+  'confirm-dialog',
+  // 高级交互
   'file-upload',
   'bubble-popover',
   'command-palette',
+  // 业务块
+  'page-header',
+  'filter-bar',
+  'data-table',
   'ai-chat',
 ]
+
+const COMPATIBILITY_ITEMS_TO_INSTALL = [
+  'input-count',
+  'counted-input',
+  'counted-textarea',
+]
+
+const registry = JSON.parse(
+  readFileSync(path.join(repoRoot, 'registry.json'), 'utf8'),
+)
+const registryNames = new Set(registry.items.map((item) => item.name))
+const allSmokeItems = [...ITEMS_TO_INSTALL, ...COMPATIBILITY_ITEMS_TO_INSTALL]
+assert.equal(
+  new Set(allSmokeItems).size,
+  allSmokeItems.length,
+  '冒烟安装列表存在重复条目',
+)
+for (const name of allSmokeItems) {
+  assert.ok(
+    registryNames.has(name),
+    `冒烟安装列表包含未在 registry.json 注册的条目：${name}`,
+  )
+}
 
 function run(cmd, args, cwd) {
   console.log(`\n$ ${cmd} ${args.join(' ')}`)
@@ -269,18 +305,28 @@ import { BubblePopover, BubblePopoverClose } from '@/components/ui/bubble-popove
 import { CommandPalette } from '@/components/ui/command-palette'
 import { CopyableText } from '@/components/ui/copyable-text'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { CountedInput } from '@/components/ui/counted-input'
+import { CountedTextarea } from '@/components/ui/counted-textarea'
 import { DatePicker, DateRangePicker, type DateRangeValue } from '@/components/ui/date-picker'
+import { DescList } from '@/components/ui/desc-list'
+import { EmptyState } from '@/components/ui/empty-state'
 import { FileUpload } from '@/components/ui/file-upload'
 import { ImageViewer } from '@/components/ui/image-viewer'
 import { Input } from '@/components/ui/input'
+import { InputCount } from '@/components/ui/input-count'
 import { MetricCard } from '@/components/ui/metric-card'
+import { MoneyText } from '@/components/ui/money-text'
 import { MultiSelect } from '@/components/ui/multi-select'
 import { NumberInput } from '@/components/ui/number-input'
+import { Pagination } from '@/components/ui/pagination'
 import { ResultCard } from '@/components/ui/result-card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { StatusTag } from '@/components/ui/status-tag'
+import { Steps } from '@/components/ui/steps'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TagInput } from '@/components/ui/tag-input'
 import { Textarea } from '@/components/ui/textarea'
+import { TimeText } from '@/components/ui/time-text'
 import { Timeline } from '@/components/ui/timeline'
 
 type Row = { id: string; name: string }
@@ -296,6 +342,46 @@ export function SmokeApp() {
   return (
     <div>
       <PageHeader title="测试" description="安装冒烟" onBack={() => {}} />
+      <Steps
+        current={1}
+        variant="cards"
+        items={[
+          { title: '选择组件', description: '查看依赖' },
+          { title: '安装源码', description: '写入宿主项目' },
+        ]}
+      />
+      <DescList
+        column={2}
+        bordered
+        items={[
+          { label: '产品名称', value: 'Jing UI' },
+          { label: '分发方式', value: 'GitHub shadcn registry', span: 2 },
+        ]}
+      />
+      <MoneyText value="12345678901234567890" fromCents />
+      <TimeText value={new Date()} mode="both" />
+      <Table wrapperClassName="max-h-40">
+        <TableHeader>
+          <TableRow>
+            <TableHead>名称</TableHead>
+            <TableHead>说明</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>steps</TableCell>
+            <TableCell>流程步骤</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <Pagination page={1} pageSize={10} total={42} onChange={() => {}} />
+      <Pagination
+        page={1}
+        pageSize={20}
+        total={0}
+        hasNextPage
+        onChange={() => {}}
+      />
       <FilterBar visibleCount={2} onSubmit={() => {}} onReset={() => {}}>
         <FilterBarItem label="名称">
           <Input showCount maxLength={10} unit="字" />
@@ -331,6 +417,7 @@ export function SmokeApp() {
       <ResultCard variant="warning" title="警告" />
       <ResultCard variant="danger" title="失败" />
       <ResultCard variant="info" title="提示" />
+      <EmptyState title="暂无数据" description="安装冒烟占位" />
       <CopyableText copyText="secret">****</CopyableText>
       <TagInput aria-label="标签" value={tags} onChange={setTags} maxTags={4} />
       <NumberInput aria-label="数量" value={count} onChange={setCount} min={0} max={10} precision={2} />
@@ -371,6 +458,9 @@ export function SmokeApp() {
         onRegenerate={() => {}}
       />
       <DataTable columns={columns} data={[{ id: '1', name: 'Item' }]} rowKey="id" />
+      <InputCount length={3} maxLength={10} layout="inline" />
+      <CountedInput defaultValue="兼容" maxLength={10} unit="字" />
+      <CountedTextarea defaultValue="兼容" maxLength={20} />
     </div>
   )
 }
@@ -388,6 +478,34 @@ if (root) {
 }
 `,
   )
+}
+
+function hostPathForTarget(target) {
+  if (target.startsWith('@ui/')) {
+    return path.join(hostDir, 'src/components/ui', target.slice(4))
+  }
+  if (target.startsWith('@components/business/')) {
+    return path.join(
+      hostDir,
+      'src/components/business',
+      target.slice('@components/business/'.length),
+    )
+  }
+  throw new Error(`未知的安装目标：${target}`)
+}
+
+function assertInstalledItems() {
+  for (const name of allSmokeItems) {
+    const item = registry.items.find((entry) => entry.name === name)
+    assert.ok(item, `registry.json 缺少条目：${name}`)
+    for (const file of item.files) {
+      assert.equal(
+        existsSync(hostPathForTarget(file.target)),
+        true,
+        `${name} 未安装文件 ${file.target}`,
+      )
+    }
+  }
 }
 
 function assertBuiltHost(dir) {
@@ -441,6 +559,10 @@ function assertBuiltHost(dir) {
     css.includes('.jing-bubble-icon'),
     '编译产物应包含 .jing-bubble-icon 样式规则',
   )
+  assert.ok(
+    css.includes('minmax(160px'),
+    '编译产物应包含 Steps 卡片网格样式规则',
+  )
   assert.ok(css.includes('color-mix'), '编译产物应包含 color-mix 表达式')
   assert.ok(css.includes('oklch'), '编译产物应保留宿主项目的 oklch 语义令牌值')
   assert.equal(
@@ -464,14 +586,25 @@ try {
   rewriteInternalDeps(registryDir, started.baseUrl)
   scaffoldHost(hostDir)
   await run('pnpm', ['install', '--prefer-offline'], hostDir)
-  const urls = ITEMS_TO_INSTALL.map((name) => `${started.baseUrl}/${name}.json`)
-  await run(shadcnBin, ['add', '--yes', '--overwrite', ...urls], hostDir)
+  const compatibilityUrls = COMPATIBILITY_ITEMS_TO_INSTALL.map(
+    (name) => `${started.baseUrl}/${name}.json`,
+  )
+  await run(
+    shadcnBin,
+    ['add', '--yes', '--overwrite', ...compatibilityUrls],
+    hostDir,
+  )
+  const publicUrls = ITEMS_TO_INSTALL.map(
+    (name) => `${started.baseUrl}/${name}.json`,
+  )
+  await run(shadcnBin, ['add', '--yes', '--overwrite', ...publicUrls], hostDir)
+  assertInstalledItems()
   writeSmokeUsage(hostDir)
   await run(tscBin, ['--noEmit'], hostDir)
   await run(hostViteBin, ['build'], hostDir)
   assertBuiltHost(hostDir)
   console.log(
-    `\n✅ 本地 registry 安装冒烟通过（${ITEMS_TO_INSTALL.length} 个分发项安装、strict TS 检查与 Tailwind CSS 4 编译校验成功）`,
+    `\n✅ 本地 registry 安装冒烟通过（${ITEMS_TO_INSTALL.length} 个公开分发项 + ${COMPATIBILITY_ITEMS_TO_INSTALL.length} 个非公开兼容项安装、strict TS 检查与 Tailwind CSS 4 编译校验成功）`,
   )
 } finally {
   if (server) {

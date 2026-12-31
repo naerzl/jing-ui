@@ -28,6 +28,8 @@ pnpm check            # TypeScript、Biome、Vitest 单测与 docs-site 类型�
 pnpm test             # Vitest + Testing Library 交互单测
 pnpm registry:validate
 pnpm registry:smoke   # 临时宿主项目本地映射 shadcn add 安装与 TS 校验
+pnpm version:sync     # 同步当前版本引用与 registry 内部依赖锁定
+pnpm release:verify   # 校验版本、CHANGELOG、tag、Release 与文档版本引用
 pnpm build            # 演示站
 pnpm build:docs       # 文档站静态导出
 ```

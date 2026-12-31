@@ -35,6 +35,9 @@ jobs:
         run: pnpm check
       - name: Validate registry
         run: pnpm registry:validate
+      - name: Smoke test registry installation
+        run: pnpm registry:smoke
+        timeout-minutes: 15
       - name: Build demo and docs
         run: pnpm build:pages
         env:

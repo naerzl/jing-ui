@@ -11,13 +11,16 @@
     "build:docs": "pnpm --dir docs-site build",
     "build:pages": "pnpm build && pnpm build:docs && node scripts/merge-docs.mjs && node scripts/check-site.mjs",
     "preview": "vite preview",
-    "check": "tsc --noEmit && biome check . && pnpm test && pnpm check:docs",
+    "check": "tsc --noEmit && biome check . && pnpm test && pnpm check:docs && node scripts/sync-version-refs.mjs --check",
     "check:docs": "pnpm --dir docs-site typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "registry:sync": "node scripts/sync-registry-refs.mjs",
-    "registry:validate": "shadcn registry validate && node scripts/sync-registry-refs.mjs --check",
-    "registry:smoke": "node scripts/smoke-registry.mjs"
+    "registry:sync": "node scripts/sync-version-refs.mjs",
+    "registry:validate": "shadcn registry validate && node scripts/sync-version-refs.mjs --check && node scripts/check-site.mjs --manifests-only",
+    "registry:smoke": "node scripts/smoke-registry.mjs",
+    "version:sync": "node scripts/sync-version-refs.mjs",
+    "version:check": "node scripts/sync-version-refs.mjs --check",
+    "release:verify": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.2.8",

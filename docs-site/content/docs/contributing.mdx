@@ -9,7 +9,19 @@ description: 从判断通用性到打标签发布，一个组件进入仓库的�
 4. 在 `src/demo/component-catalog.ts` 登记名称、分类、说明和用法，在 `src/demo/component-examples.tsx` 增加可交互的示例。演示站与文档预览共用这个示例。
 5. 在 `docs-site/content/docs/components/<name>.mdx` 写安装方式、使用示例、完整 Props 表、交互与键盘说明及注意事项；在 `meta.json` 里补上排序。文档页会根据组件名称自动显示预览。
 6. 为含交互逻辑的新组件补充 `src/registry/__tests__/<name>.test.tsx` 单测，并同步更新 `README.md`、`docs-site/public/llms.txt`、来源项目盘点与演示站中的公开组件数量。
-7. 运行 `pnpm check`、`pnpm registry:validate`、`pnpm registry:smoke` 和带部署前缀的 `pnpm build:pages`，确认明暗模式、各主题色和手机宽度下的预览可用。构建会检查每个分发条目的文档、预览和资源链接。
-8. 合并后打版本标签，并用标签地址验证安装。
+7. 运行 `pnpm check`、`pnpm registry:validate`、`pnpm registry:smoke` 和带部署前缀的 `pnpm build:pages`，确认明暗模式、各主题色和手机宽度下的预览可用。`pnpm registry:smoke` 会在临时宿主项目中安装全部 28 个公开分发项与 3 个非公开兼容项，并执行 strict TypeScript 与 Tailwind CSS 4 编译校验；CI 的 `.github/workflows/pages.yml` 会在 PR、push main 与手动触发时执行该步骤。构建会检查每个分发条目的文档、预览、资源链接，以及 `components/meta.json`、`llms.txt` 的公开条目清单一致性。
+8. 按下方「发布流程」更新版本号与变更日志，合并后由 GitHub Actions 自动打标签并创建 GitHub Release。
 
 组件不得直接依赖原项目的 API、权限、路由或 Valtio store。需要这些能力时，通过 Props 传入数据与回调。
+
+## 版本号与引用同步
+
+`package.json` 的 `version` 是版本号单一来源。`scripts/sync-version-refs.mjs`（`pnpm version:sync` / `pnpm version:check`，`pnpm registry:sync` 与 `pnpm registry:validate` 也会调用）会同步或校验当前版本引用：`README.md`、`PRODUCT.md`、安装与架构文档、来源盘点、`llms.txt` 以及 `registry.json` 内部自有依赖的发布标签。它不会改写历史版本说明（如 `#v0.3.0` 兼容说明、旧版更新日志小节与 `docs/adr/` 中的版本记录）；`CHANGELOG.md` 与 `docs-site/content/docs/changelog.mdx` 的最新小节需要手动新增后再通过校验。
+
+## 发布流程
+
+1. 更新 `package.json` 的 `version`。
+2. 在 `CHANGELOG.md` 顶部新增 `## <version>` 小节，并同步更新 `docs-site/content/docs/changelog.mdx` 顶部的 `## v<version>` 与受影响的文档内容。
+3. 运行 `pnpm version:sync` 更新当前版本引用与 registry 内部依赖锁定，然后运行 `pnpm check`、`pnpm registry:validate`、`pnpm registry:smoke`。
+4. 运行 `pnpm release:verify --pre-release` 校验版本引用、变更日志与锁文件元数据（不要求 tag 和 Release 已存在）。合并到 `main` 后，`.github/workflows/release.yml` 会读取 `package.json` 版本：若 tag 与 GitHub Release 已存在则直接成功跳过；否则校验 `CHANGELOG.md` 对应小节、从该小节生成 Release notes、创建并推送 `v<version>` 标签，并创建最新的 GitHub Release。
+5. 也可以手动触发 `Publish release` workflow（`workflow_dispatch`），或在本地打 tag 后运行 `pnpm release:verify` 做完整校验（校验本地/远端 tag 与 GitHub Release；离线时加 `--offline` 跳过联网校验并输出提示）。该 workflow 声明 `contents: write` 权限以推送 tag 与创建 Release；若仓库保护规则限制 `GITHUB_TOKEN` 写入，需要调整规则或手动执行对应发布步骤。
