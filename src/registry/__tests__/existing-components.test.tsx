@@ -68,6 +68,38 @@ describe('Pagination', () => {
     await user.click(nextButton)
     expect(onChange).toHaveBeenCalledWith(3, 10)
   })
+
+  it('supports custom aria labels while keeping Chinese defaults', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <Pagination page={2} pageSize={10} total={30} onChange={onChange} />,
+    )
+
+    expect(screen.getByRole('button', { name: '上一页' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '下一页' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('combobox', { name: '每页条数' }),
+    ).toBeInTheDocument()
+
+    rerender(
+      <Pagination
+        page={2}
+        pageSize={10}
+        total={30}
+        onChange={onChange}
+        labels={{ previous: '前一页', next: '后一页', pageSize: '每页显示' }}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: '前一页' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '后一页' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('combobox', { name: '每页显示' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: '上一页' }),
+    ).not.toBeInTheDocument()
+  })
 })
 
 describe('Input', () => {
@@ -216,5 +248,52 @@ describe('DataTable', () => {
       />,
     )
     expect(screen.getByText('加载中...')).toBeInTheDocument()
+  })
+
+  it('supports default and custom selection aria labels for checkbox and radio selection', () => {
+    const onSelect = vi.fn()
+    const { rerender } = render(
+      <DataTable
+        aria-label="选择标签表"
+        columns={columns}
+        data={rows}
+        rowKey="id"
+        selection={{ selectedRowKeys: [], onChange: onSelect }}
+      />,
+    )
+
+    expect(screen.getByRole('checkbox', { name: '全选' })).toBeInTheDocument()
+    expect(screen.getAllByRole('checkbox', { name: '选择行' })).toHaveLength(2)
+
+    rerender(
+      <DataTable
+        aria-label="选择标签表"
+        columns={columns}
+        data={rows}
+        rowKey="id"
+        labels={{ selectAll: '全选当前页', selectRow: '选择该行' }}
+        selection={{ selectedRowKeys: [], onChange: onSelect }}
+      />,
+    )
+
+    expect(
+      screen.getByRole('checkbox', { name: '全选当前页' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('checkbox', { name: '选择该行' })).toHaveLength(
+      2,
+    )
+
+    rerender(
+      <DataTable
+        aria-label="选择标签表"
+        columns={columns}
+        data={rows}
+        rowKey="id"
+        labels={{ selectRow: '选择该行' }}
+        selection={{ type: 'radio', selectedRowKeys: [], onChange: onSelect }}
+      />,
+    )
+
+    expect(screen.getAllByRole('radio', { name: '选择该行' })).toHaveLength(2)
   })
 })

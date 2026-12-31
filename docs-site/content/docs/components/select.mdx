@@ -26,5 +26,6 @@ description: Radix Select 组合 API，额外提供可清空能力。
 | `value`        | `string`                  | 未设置  | 受控值                                      |
 | `defaultValue` | `string`                  | 未设置  | 非受控初始值                                |
 | `onValueChange`| `(value: string) => void` | 未设置  | 选中或清空时触发                            |
+| `labels`       | `SelectLabels`            | 见下方  | 覆写清空按钮的无障碍文案                    |
 
-保留 `SelectGroup`、`SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem`、`SelectLabel`、`SelectSeparator` 等组合 API。清空按钮具备独立键盘交互（Enter / Space）与无障碍名称。
+`labels.clear` 可覆写清空按钮的无障碍名称，默认值为 `清除选择`。保留 `SelectGroup`、`SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem`、`SelectLabel`、`SelectSeparator` 等组合 API。清空按钮具备独立键盘交互（Enter / Space）与无障碍名称。

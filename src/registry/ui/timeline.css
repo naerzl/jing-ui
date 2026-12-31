@@ -1,5 +1,5 @@
 .jing-timeline-marker {
-  --timeline-color: var(--neutral, hsl(225 10% 43%));
+  --timeline-color: var(--neutral, hsl(216 18% 42%));
   color: var(--timeline-color);
   background: color-mix(in srgb, var(--timeline-color) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--timeline-color) 32%, transparent);
@@ -10,11 +10,11 @@
 }
 
 .jing-timeline-marker[data-tone="success"] {
-  --timeline-color: var(--success, hsl(150 62% 30%));
+  --timeline-color: var(--success, hsl(158 64% 30%));
 }
 
 .jing-timeline-marker[data-tone="warning"] {
-  --timeline-color: var(--warning, hsl(34 85% 35%));
+  --timeline-color: var(--warning, hsl(34 86% 36%));
 }
 
 .jing-timeline-marker[data-tone="danger"] {
@@ -22,5 +22,5 @@
 }
 
 .jing-timeline-marker[data-tone="info"] {
-  --timeline-color: var(--info, hsl(216 72% 43%));
+  --timeline-color: var(--info, hsl(214 78% 44%));
 }

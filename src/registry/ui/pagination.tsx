@@ -11,6 +11,18 @@ import {
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100]
 
+export type PaginationLabels = {
+  previous?: string
+  next?: string
+  pageSize?: string
+}
+
+const DEFAULT_LABELS: Required<PaginationLabels> = {
+  previous: '上一页',
+  next: '下一页',
+  pageSize: '每页条数',
+}
+
 export interface PaginationProps {
   page: number
   pageSize: number
@@ -20,6 +32,7 @@ export interface PaginationProps {
   hasNextPage?: boolean
   disabled?: boolean
   onChange: (page: number, pageSize: number) => void
+  labels?: PaginationLabels
 }
 
 export type PaginationItem = number | 'ellipsis-left' | 'ellipsis-right'
@@ -66,7 +79,9 @@ export function Pagination({
   hasNextPage,
   disabled = false,
   onChange,
+  labels,
 }: PaginationProps) {
+  const mergedLabels = { ...DEFAULT_LABELS, ...labels }
   const normalizedPageSize =
     Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 1
   const knownMaxPage = Math.max(1, Math.ceil(total / normalizedPageSize))
@@ -86,7 +101,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           className="size-7 p-0"
-          aria-label="上一页"
+          aria-label={mergedLabels.previous}
           disabled={disabled || currentPage <= 1}
           onClick={() => onChange(currentPage - 1, normalizedPageSize)}
         >
@@ -118,7 +133,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           className="size-7 p-0"
-          aria-label="下一页"
+          aria-label={mergedLabels.next}
           disabled={disabled || !(hasNextPage ?? currentPage < maxPage)}
           onClick={() => onChange(currentPage + 1, normalizedPageSize)}
         >
@@ -132,7 +147,7 @@ export function Pagination({
           onValueChange={(value) => onChange(1, Number(value))}
         >
           <SelectTrigger
-            aria-label="每页条数"
+            aria-label={mergedLabels.pageSize}
             className="h-7 w-auto gap-1 px-2 text-sm font-normal"
           >
             <SelectValue />

@@ -5,6 +5,8 @@ description: 已废弃：请改用覆写原语 Input 的 showCount 与 unit 属�
 
 > 本分发项已从公开组件目录移出，暂留 `registry.json` 条目与直链文档以兼容旧引用。新接入请统一使用 [Input](/docs/components/input/)。
 
+> 安装风险：本分发项的 `registryDependencies` 包含覆写原语 `input`，安装时会一并写入 `@ui/input.tsx`，可能覆盖宿主项目已有的定制输入框。请先备份或完成迁移；当前版本继续保留该条目以避免破坏旧引用，后续移除前会另行公告。
+
 ## 安装
 
 ```bash

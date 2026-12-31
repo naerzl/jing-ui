@@ -30,6 +30,8 @@ Jing UI 采用 **Precision Workbench** 冷中性基准，并提供钴蓝（默�
 | `--info`    | `hsl(214 78% 44%)`    | `hsl(212 90% 72%)`    |
 | `--neutral` | `hsl(216 18% 42%)`    | `hsl(218 15% 65%)`    |
 
+`status-tag.css`、`result-card.css`、`metric-card.css`、`timeline.css`、`bubble-popover.css` 与 `file-upload.css` 的内置回退色与上表保持一致；未定义宿主令牌时还会使用 `--primary` 回退 `hsl(224 72% 46%)`、`--destructive` 回退 `hsl(0 68% 48%)`、`--muted-foreground` 回退 `hsl(216 18% 39%)` 与 `--foreground` 回退 `hsl(220 43% 11%)`。
+
 ## 切换品牌主色
 
 只需覆盖 `--primary`、`--accent`、`--accent-foreground` 与 `--ring`：

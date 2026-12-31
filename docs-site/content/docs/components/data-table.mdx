@@ -45,5 +45,6 @@ const columns: ColumnDef<Row>[] = [
 | `sortState` / `onSortChange`     | 提供 `onSortChange` 时排序交给外部；否则内部排序                       |
 | `pagination`                     | 页码、每页条数、总数和回调；支持 `totalIsEstimate`、`hasNextPage`      |
 | `fillHeight` / `scroll` / `size` | 高度、横向滚动和密度                                                   |
+| `labels`                         | 覆写选择列无障碍文案：`selectAll`（默认 `全选`）与 `selectRow`（默认 `选择行`） |
 
 依赖 TanStack Table 8、Checkbox、Tooltip，以及本仓库的 Table、Pagination、Empty State。安装命令会自动拉取依赖。`pagination.onChange` 缺失时分页禁用，避免无效点击。

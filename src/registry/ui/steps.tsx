@@ -3,12 +3,27 @@ import { cn } from '@/lib/utils'
 
 export type StepItem = { title: string; description?: string }
 
+export type StepsLabels = {
+  list?: string
+  completed?: string
+  current?: string
+  upcoming?: string
+}
+
+const DEFAULT_LABELS: Required<StepsLabels> = {
+  list: '进度步骤',
+  completed: '已完成',
+  current: '当前步骤',
+  upcoming: '未开始',
+}
+
 export type StepsProps = {
   items: readonly StepItem[]
   /** Zero-based index of the active step. */
   current: number
   variant?: 'inline' | 'cards'
   className?: string
+  labels?: StepsLabels
 }
 
 export function Steps({
@@ -16,12 +31,15 @@ export function Steps({
   current,
   variant = 'inline',
   className,
+  labels,
 }: StepsProps) {
   if (items.length === 0) return null
 
+  const mergedLabels = { ...DEFAULT_LABELS, ...labels }
+
   return (
     <ol
-      aria-label="进度步骤"
+      aria-label={mergedLabels.list}
       className={cn(
         variant === 'cards'
           ? 'grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(160px,1fr))]'
@@ -32,6 +50,11 @@ export function Steps({
       {items.map((item, index) => {
         const completed = index < current
         const active = index === current
+        const statusLabel = completed
+          ? mergedLabels.completed
+          : active
+            ? mergedLabels.current
+            : mergedLabels.upcoming
         return (
           <li
             key={item.title}
@@ -59,6 +82,7 @@ export function Steps({
               )}
             </span>
             <span className="min-w-0 pt-0.5">
+              <span className="sr-only">{statusLabel}</span>
               <span
                 className={cn(
                   'block text-sm font-semibold',

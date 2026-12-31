@@ -71,6 +71,7 @@ export interface DataTableProps<T> {
     x?: number | string
   }
   'aria-label'?: string
+  labels?: DataTableLabels
   pagination?: {
     page: number
     pageSize: number
@@ -89,6 +90,16 @@ export interface DataTableProps<T> {
   }
   sortState?: DataTableSortState
   onSortChange?: (sortState: DataTableSortState | undefined) => void
+}
+
+export type DataTableLabels = {
+  selectAll?: string
+  selectRow?: string
+}
+
+const DEFAULT_LABELS: Required<DataTableLabels> = {
+  selectAll: '全选',
+  selectRow: '选择行',
 }
 
 type TableRowKey = string | number
@@ -319,7 +330,10 @@ export function DataTable<T extends object>({
   sortState: controlledSortState,
   onSortChange,
   'aria-label': ariaLabel,
+  labels,
 }: DataTableProps<T>) {
+  const selectAllLabel = labels?.selectAll ?? DEFAULT_LABELS.selectAll
+  const selectRowLabel = labels?.selectRow ?? DEFAULT_LABELS.selectRow
   const pageStart = pagination?.total
     ? (pagination.page - 1) * pagination.pageSize + 1
     : 0
@@ -399,7 +413,7 @@ export function DataTable<T extends object>({
                   selection.onChange(remainingKeys, remainingRows)
                 }
               }}
-              aria-label="全选"
+              aria-label={selectAllLabel}
             />
           ),
         cell: ({ row }) => {
@@ -413,7 +427,7 @@ export function DataTable<T extends object>({
                 onSelect={() =>
                   selection.onChange([selectionKey], [row.original])
                 }
-                aria-label="选择行"
+                aria-label={selectRowLabel}
               />
             )
           }
@@ -431,7 +445,7 @@ export function DataTable<T extends object>({
                 )
                 selection.onChange(nextKeys, nextRows)
               }}
-              aria-label="选择行"
+              aria-label={selectRowLabel}
             />
           )
         },
@@ -508,6 +522,8 @@ export function DataTable<T extends object>({
     selectionType,
     sortState,
     onSortChange,
+    selectAllLabel,
+    selectRowLabel,
   ])
 
   const table = useReactTable({

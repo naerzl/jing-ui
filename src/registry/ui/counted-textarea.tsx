@@ -11,6 +11,10 @@ function valueLength(value: React.ComponentProps<typeof Textarea>['value']) {
   return Array.isArray(value) ? value.join('').length : String(value).length
 }
 
+/**
+ * @deprecated 请改用覆写原语 `Textarea` 的 `showCount` 属性。
+ * 安装本分发项会同时拉取并覆写宿主项目的 `@ui/textarea.tsx`。
+ */
 export const CountedTextarea = React.forwardRef<
   HTMLTextAreaElement,
   CountedTextareaProps

@@ -7,7 +7,7 @@
       "name": "counted-input",
       "type": "registry:ui",
       "title": "Counted Input",
-      "description": "[已废弃] 请改用覆写原语 input 的 showCount 与 unit 属性。",
+      "description": "[已废弃] 请改用覆写原语 input 的 showCount 与 unit 属性；安装会同时拉取并覆写 @ui/input.tsx。",
       "registryDependencies": ["input"],
       "files": [
         {
@@ -21,7 +21,7 @@
       "name": "counted-textarea",
       "type": "registry:ui",
       "title": "Counted Textarea",
-      "description": "[已废弃] 请改用覆写原语 textarea 的 showCount 属性。",
+      "description": "[已废弃] 请改用覆写原语 textarea 的 showCount 属性；安装会同时拉取并覆写 @ui/textarea.tsx。",
       "registryDependencies": ["textarea"],
       "files": [
         {
@@ -43,7 +43,7 @@
         "popover",
         "separator"
       ],
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react", "class-variance-authority@^0.7.1"],
       "files": [
         {
           "path": "src/registry/ui/multi-select.tsx",

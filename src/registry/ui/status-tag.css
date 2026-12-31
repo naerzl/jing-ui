@@ -1,21 +1,21 @@
 .jing-status-tag {
-  --tag-color: var(--neutral, hsl(225 10% 43%));
+  --tag-color: var(--neutral, hsl(216 18% 42%));
   color: var(--tag-color);
   background: color-mix(in srgb, var(--tag-color) 11%, transparent);
   border-color: transparent;
 }
 
 .jing-status-tag[data-tone="success"] {
-  --tag-color: var(--success, hsl(150 62% 30%));
+  --tag-color: var(--success, hsl(158 64% 30%));
 }
 .jing-status-tag[data-tone="warning"] {
-  --tag-color: var(--warning, hsl(34 85% 35%));
+  --tag-color: var(--warning, hsl(34 86% 36%));
 }
 .jing-status-tag[data-tone="danger"] {
   --tag-color: var(--destructive, hsl(0 68% 48%));
 }
 .jing-status-tag[data-tone="info"] {
-  --tag-color: var(--info, hsl(216 72% 43%));
+  --tag-color: var(--info, hsl(214 78% 44%));
 }
 .jing-status-tag[data-tone="primary"] {
   --tag-color: var(--primary, hsl(224 72% 46%));

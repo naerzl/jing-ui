@@ -13,12 +13,22 @@ type SelectRootProps = React.ComponentPropsWithoutRef<
 export type SelectProps = SelectRootProps & {
   allowClear?: boolean
   clearValue?: string
+  labels?: SelectLabels
+}
+
+export type SelectLabels = {
+  clear?: string
+}
+
+const DEFAULT_LABELS: Required<SelectLabels> = {
+  clear: '清除选择',
 }
 
 type SelectContextValue = {
   allowClear: boolean
   hasValue: boolean
   onClear: () => void
+  clearLabel: string
 }
 
 const SelectContext = React.createContext<SelectContextValue | null>(null)
@@ -27,11 +37,13 @@ function Select(props: SelectProps) {
   const {
     allowClear = false,
     clearValue = '',
+    labels,
     value,
     defaultValue,
     onValueChange,
     ...restProps
   } = props
+  const mergedLabels = { ...DEFAULT_LABELS, ...labels }
   const [innerValue, setInnerValue] = React.useState(defaultValue)
   const isControlled = Object.hasOwn(props, 'value')
   const currentValue = isControlled ? (value ?? '') : innerValue
@@ -53,6 +65,7 @@ function Select(props: SelectProps) {
         allowClear,
         hasValue,
         onClear: handleClear,
+        clearLabel: mergedLabels.clear,
       }}
     >
       <SelectPrimitive.Root
@@ -104,7 +117,7 @@ const SelectTrigger = React.forwardRef<
           // biome-ignore lint/a11y/useSemanticElements: Radix Trigger 本身是按钮，内部不能嵌套原生 button。
           <span
             role="button"
-            aria-label="清除选择"
+            aria-label={selectContext?.clearLabel ?? DEFAULT_LABELS.clear}
             tabIndex={0}
             className="flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
             onPointerDown={handleClear}
