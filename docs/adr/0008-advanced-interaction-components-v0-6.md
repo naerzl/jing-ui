@@ -14,3 +14,8 @@
 - `bubble-popover` 在 `registryDependencies` 中声明官方 `popover`，并在 `dependencies` 中显式声明 `@radix-ui/react-popover@^1.1.17` 以使用其箭头与关闭控件；`command-palette` 组合官方 `dialog`，不安装全局快捷键监听，`⌘K` 由宿主绑定。
 - `file-upload.css` 与 `bubble-popover.css` 继续以完整 CSS 颜色值消费 `--success`、`--warning`、`--info`、`--destructive` 与 `--primary` 语义令牌，并内置回退色；原生 `<progress>` 负责上传进度的可访问语义。
 - 全局命令式 Toast 适配器、AI 消息 Markdown 渲染与上传服务实现均不进入本次范围，分别由宿主或后续独立 ADR 评估。
+
+## 后续
+
+- 全局命令式 Toast 适配器定案见 `docs/adr/0009-global-toast-adapter-injection.md`：仅提供可注入契约，不内置渲染，`v0.7.0` 不实现。
+- AI 消息 Markdown、上传服务与流式状态的边界定案见 `docs/adr/0011-v0-7-deferred-items.md`：保持宿主渲染与宿主服务，不内置解析器或请求实现。
