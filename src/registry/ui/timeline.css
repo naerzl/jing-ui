@@ -1,0 +1,26 @@
+.jing-timeline-marker {
+  --timeline-color: var(--neutral, hsl(225 10% 43%));
+  color: var(--timeline-color);
+  background: color-mix(in srgb, var(--timeline-color) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--timeline-color) 32%, transparent);
+}
+
+.jing-timeline-marker[data-tone="primary"] {
+  --timeline-color: var(--primary, hsl(224 72% 46%));
+}
+
+.jing-timeline-marker[data-tone="success"] {
+  --timeline-color: var(--success, hsl(150 62% 30%));
+}
+
+.jing-timeline-marker[data-tone="warning"] {
+  --timeline-color: var(--warning, hsl(34 85% 35%));
+}
+
+.jing-timeline-marker[data-tone="danger"] {
+  --timeline-color: var(--destructive, hsl(0 68% 48%));
+}
+
+.jing-timeline-marker[data-tone="info"] {
+  --timeline-color: var(--info, hsl(216 72% 43%));
+}

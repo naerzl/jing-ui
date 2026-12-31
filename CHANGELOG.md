@@ -1,5 +1,12 @@
 # 变更记录
 
+## 0.5.0
+
+- **新增 6 个通用基础组件**：`tag-input`（标签输入）、`number-input`（数字步进输入）、`timeline`（时间线）、`image-viewer`（多图缩略网格与全屏查看器）、`metric-card`（指标与趋势卡片）、`confirm-dialog`（受控确认对话框与异步加载态）。
+- **轻依赖组合与语义令牌一致**：`image-viewer` 组合官方 `dialog`、`confirm-dialog` 组合官方 `alert-dialog`，新分发项之间互不依赖；`timeline` 与 `metric-card` 通过独立 CSS 读取 `--success`、`--warning`、`--info`、`--neutral` 与 `--destructive` 语义令牌并内置回退色。
+- **文档与示例补齐**：为 6 个新组件补齐独立安装命令、交互示例、完整 Props 表、键盘与无障碍说明；同步更新组件目录、`llms.txt`、来源项目盘点、架构与主题文档、页面组合实践及演示站示例。
+- **校验覆盖**：新增 6 组 Vitest + Testing Library 交互单测，并将新组件纳入 `pnpm registry:smoke` 临时宿主安装与 Tailwind CSS 4 样式编译校验。
+
 ## 0.4.0
 
 - **Tailwind CSS 4.3.5 基线升级**：根工作区与演示站切换为 `@tailwindcss/vite` 与 `tw-animate-css` CSS-first 配置，移除 `tailwind.config.ts`、`postcss.config.js` 与 `autoprefixer`；独立文档站 `docs-site` 的 Tailwind CSS 与 PostCSS 插件同步升级至 `4.3.5`。

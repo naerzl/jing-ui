@@ -1,16 +1,16 @@
 # Jing UI
 
-> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 4 + TypeScript + Radix UI）。当前版本：v0.4.0。旧版 Tailwind CSS 3 宿主项目请锁定 `#v0.3.0`。
+> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 4 + TypeScript + Radix UI）。当前版本：v0.5.0。旧版 Tailwind CSS 3 宿主项目请锁定 `#v0.3.0`。
 
 ## 安装方式
 
 在已执行 `shadcn init` 且配置 `components.json` 的宿主项目中，直接通过 GitHub Registry 安装：
 
 ```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.4.0
+pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.5.0
 ```
 
-自有依赖已固定到同一发布标签（如 `#v0.4.0`），CLI 会一并安装所需官方原语和 npm 依赖。
+自有依赖已固定到同一发布标签（如 `#v0.5.0`），CLI 会一并安装所需官方原语和 npm 依赖。
 
 ## 关键文档
 
@@ -23,7 +23,7 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.4.0
 - 交互演示站: https://naerzl.github.io/jing-ui/
 - 分发清单: https://github.com/naerzl/jing-ui/blob/main/registry.json
 
-## 公开分发项（18 个）
+## 公开分发项（24 个）
 
 ### 覆写原语（安装会覆盖宿主同名 `@ui/<name>.tsx`）
 - `input`: 单位后缀、字数统计与数值输入过滤
@@ -34,15 +34,21 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.4.0
 ### 通用组件
 - `multi-select`: 搜索、批量选择与清空的受控多选器
 - `date-picker`: 基于官方 Calendar 的 `DatePicker` 与 `DateRangePicker`（含快捷预设）
+- `tag-input`: 回车/逗号添加、去重、数量与长度限制的标签输入
+- `number-input`: 带步进按钮、范围约束与小数精度的数字输入
 - `desc-list`: 1–4 列跨列描述列表
 - `copyable-text`: 内置无依赖反馈的可复制文本（支持 `copyText` 与展示分离）
 - `money-text`: 字符串大数精度分转元金额展示
 - `time-text`: 绝对时间、相对时间与空值占位
+- `timeline`: 按时间顺序展示操作、审批与状态流转
+- `image-viewer`: 缩略图网格与全屏图片查看器（组合官方 `dialog`，支持缩放、旋转与键盘切换）
+- `metric-card`: 核心指标、趋势语义色、图标与加载骨架
 - `steps`: 可访问行内或卡片式流程步骤
 - `pagination`: 页码、省略号、每页条数与不确定总数分页
 - `status-tag`: 语义状态标签（soft / solid / outline）
 - `empty-state`: 可组合图标、说明与操作的空状态
 - `result-card`: 四种语义状态的结果卡片
+- `confirm-dialog`: 受控确认对话框与异步确认加载态（组合官方 `alert-dialog`）
 
 ### 业务块（安装至 `@components/business/`）
 - `page-header`: 无路由耦合页头业务块

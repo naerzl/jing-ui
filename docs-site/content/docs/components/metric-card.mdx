@@ -1,0 +1,66 @@
+---
+title: Metric Card
+description: 展示核心指标、趋势变化、图标、加载态与补充说明的指标卡片。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/metric-card
+```
+
+安装时会同时带入 `metric-card.css`，用于渲染正向/负向趋势语义色。
+
+## 使用方法
+
+```tsx
+import { MetricCard } from '@/components/ui/metric-card'
+
+<MetricCard
+  title="月度营收"
+  prefix="¥"
+  value="268,400"
+  description="已扣除退款金额"
+  trend={{ value: '12.5%', direction: 'up', label: '较上月' }}
+/>
+
+<MetricCard
+  title="订单退款率"
+  value="1.8%"
+  trend={{
+    value: '0.6%',
+    direction: 'down',
+    tone: 'positive',
+    label: '较上周',
+  }}
+/>
+```
+
+## 属性
+
+| Prop          | 类型                   | 默认       | 说明                                                                    |
+| ------------- | ---------------------- | ---------- | ----------------------------------------------------------------------- |
+| `title`       | `ReactNode`            | 必填       | 指标名称                                                                |
+| `value`       | `ReactNode`            | `'—'`      | 指标主值，默认使用等宽数字排版                                          |
+| `prefix`      | `ReactNode`            | 未设置     | 主值前缀，如货币符号                                                    |
+| `suffix`      | `ReactNode`            | 未设置     | 主值后缀，如单位                                                        |
+| `description` | `ReactNode`            | 未设置     | 主值下方的补充说明                                                      |
+| `icon`        | `ReactNode`            | 未设置     | 右上角图标插槽，建议使用 Lucide 图标                                    |
+| `trend`       | `MetricTrend`          | 未设置     | 趋势信息，见下方说明                                                    |
+| `footer`      | `ReactNode`            | 未设置     | 底部扩展区，带顶部分隔线                                                |
+| `loading`     | `boolean`              | `false`    | 加载态：渲染骨架屏并隐藏主值与趋势，设置 `role="status"` 与 `aria-busy` |
+| `labels`      | `{ loading?: string }` | 见下方说明 | 覆写加载态读屏文案                                                      |
+| `className`   | `string`               | 未设置     | 卡片容器类名                                                            |
+
+### `MetricTrend`
+
+| 字段        | 类型                                    | 默认      | 说明                                                                 |
+| ----------- | --------------------------------------- | --------- | -------------------------------------------------------------------- |
+| `value`     | `ReactNode`                             | 必填      | 趋势数值或文案，如 `'12.5%'`、`'持平'`                               |
+| `direction` | `'up' \| 'down' \| 'flat'`              | `'flat'`  | 趋势方向，决定箭头图标与默认色调                                     |
+| `label`     | `ReactNode`                             | 未设置    | 趋势右侧说明，如 `'较上月'`                                          |
+| `tone`      | `'positive' \| 'negative' \| 'neutral'` | 按方向推断 | 覆写语义色调；例如退款率、错误率下降时传 `positive`                  |
+
+`labels.loading` 默认为 `'正在加载指标'`。未显式传入 `tone` 时，`up` 映射为 `positive`、`down` 映射为 `negative`、`flat` 映射为 `neutral`。趋势样式通过 `metric-card.css` 读取 `--success`、`--destructive` 与 `--neutral` 令牌，未定义时使用内置回退色。
+
+指标值、前缀与后缀均为 `ReactNode`，可以直接组合 `MoneyText`、`CopyableText` 等展示组件；组件本身不请求数据，加载态与数值格式化由调用方控制。

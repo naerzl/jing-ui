@@ -1,0 +1,47 @@
+---
+title: Image Viewer
+description: 缩略图网格与全屏图片查看器，支持缩放、旋转、重置、多图切换与键盘操作。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/image-viewer
+```
+
+组件组合官方 `dialog` 原语实现全屏查看器，安装时会一并拉取 `dialog`、`button`、`utils` 及 `lucide-react` 依赖。
+
+## 使用方法
+
+```tsx
+import { ImageViewer } from '@/components/ui/image-viewer'
+
+<ImageViewer
+  columns={3}
+  images={[
+    { src: '/images/product-1.jpg', alt: '产品正面', title: '正面' },
+    { src: '/images/product-2.jpg', alt: '细节特写', title: '细节' },
+    { src: '/images/product-3.jpg', alt: '包装展示', title: '包装' },
+  ]}
+/>
+```
+
+## 属性
+
+| Prop                 | 类型                                                       | 默认    | 说明                                                                       |
+| -------------------- | ---------------------------------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `images`             | `readonly { src: string; alt?: string; title?: string; thumbnail?: string }[]` | 必填 | 图片列表；`thumbnail` 未传时复用 `src`；列表为空时组件返回 `null`          |
+| `columns`            | `2 \| 3 \| 4 \| 5 \| 6`                                    | `3`     | 缩略图网格的桌面端列数，小屏自动收敛为 2–4 列                              |
+| `labels`             | `ImageViewerLabels`                                        | 中文默认值 | 覆写标题、打开、缩放、旋转、重置、上一张、下一张与无障碍说明文案        |
+| `className`          | `string`                                                   | 未设置  | 缩略图网格类名                                                             |
+| `thumbnailClassName` | `string`                                                   | 未设置  | 单个缩略图按钮类名                                                         |
+
+`labels` 默认值：`title: '图片预览'`、`open: '查看图片'`、`zoomIn: '放大'`、`zoomOut: '缩小'`、`rotate: '旋转'`、`reset: '重置视图'`、`previous: '上一张'`、`next: '下一张'`。
+
+## 交互说明
+
+- 点击任意缩略图打开全屏查看器并定位到对应图片；标题优先展示图片 `title`，未设置时使用 `labels.title`。
+- 工具栏提供缩小、缩放比例、放大、顺时针旋转 90° 与重置视图；缩放范围 50%–300%，每次 25%。
+- 多图时展示「上一张 / 下一张」与底部缩略条；切换图片会自动重置缩放与旋转。
+- 键盘支持：`←` / `→` 切换图片，`+` / `=` 放大，`-` 缩小，`0` 重置视图，`Esc` 关闭查看器。
+- 查看器基于官方 `dialog`，自带焦点陷阱、背景滚动锁定与遮罩关闭；`alt` 会作为图片替代文本并同步给读屏软件。

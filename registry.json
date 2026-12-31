@@ -120,7 +120,7 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "来源项目输入框：单位后缀、字数统计、数值输入约束。",
-      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.4.0"],
+      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.5.0"],
       "files": [
         {
           "path": "src/registry/ui/input.tsx",
@@ -134,7 +134,7 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "来源项目文本域：可选字数统计。",
-      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.4.0"],
+      "registryDependencies": ["utils", "naerzl/jing-ui/input-count#v0.5.0"],
       "files": [
         {
           "path": "src/registry/ui/textarea.tsx",
@@ -166,7 +166,7 @@
       "registryDependencies": [
         "button",
         "utils",
-        "naerzl/jing-ui/select#v0.4.0"
+        "naerzl/jing-ui/select#v0.5.0"
       ],
       "dependencies": ["lucide-react", "class-variance-authority@^0.7.1"],
       "files": [
@@ -263,9 +263,9 @@
         "checkbox",
         "tooltip",
         "utils",
-        "naerzl/jing-ui/table#v0.4.0",
-        "naerzl/jing-ui/pagination#v0.4.0",
-        "naerzl/jing-ui/empty-state#v0.4.0"
+        "naerzl/jing-ui/table#v0.5.0",
+        "naerzl/jing-ui/pagination#v0.5.0",
+        "naerzl/jing-ui/empty-state#v0.5.0"
       ],
       "dependencies": ["@tanstack/react-table@^8.21.3", "lucide-react"],
       "files": [
@@ -308,6 +308,105 @@
           "path": "src/registry/ui/date-picker.tsx",
           "type": "registry:ui",
           "target": "@ui/date-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "用回车或逗号收集自由输入的标签，支持去重、数量上限与删除。",
+      "registryDependencies": ["utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/tag-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tag-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "Number Input",
+      "description": "带步进按钮、范围约束与小数精度控制的数字输入。",
+      "registryDependencies": ["utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/number-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/number-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "按时间顺序展示操作、审批与状态流转记录。",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/registry/ui/timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/timeline.tsx"
+        },
+        {
+          "path": "src/registry/ui/timeline.css",
+          "type": "registry:ui",
+          "target": "@ui/timeline.css"
+        }
+      ]
+    },
+    {
+      "name": "image-viewer",
+      "type": "registry:ui",
+      "title": "Image Viewer",
+      "description": "缩略图网格与全屏查看器，支持缩放、旋转、重置与键盘切换。",
+      "registryDependencies": ["dialog", "utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/image-viewer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/image-viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "metric-card",
+      "type": "registry:ui",
+      "title": "Metric Card",
+      "description": "展示核心指标、趋势变化、加载态与补充说明。",
+      "registryDependencies": ["utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/metric-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/metric-card.tsx"
+        },
+        {
+          "path": "src/registry/ui/metric-card.css",
+          "type": "registry:ui",
+          "target": "@ui/metric-card.css"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "受控确认对话框，内置危险操作样式与异步提交加载态。",
+      "registryDependencies": ["alert-dialog", "utils"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/registry/ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
         }
       ]
     },

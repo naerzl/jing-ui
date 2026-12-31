@@ -101,10 +101,51 @@ const RAW_COMPONENT_CATALOG = {
 } from '@/components/ui/date-picker'
 
 <DatePicker value={date} onChange={setDate} />
-<DateRangePicker
-  value={range}
-  onChange={setRange}
-  presets={DEFAULT_DATE_RANGE_PRESETS}
+  <DateRangePicker
+    value={range}
+    onChange={setRange}
+    presets={DEFAULT_DATE_RANGE_PRESETS}
+  />`,
+  },
+  'tag-input': {
+    title: 'Tag Input',
+    category: '表单输入',
+    tier: 'ui',
+    description: '用回车或逗号收集自由输入的标签，支持去重、数量上限与删除。',
+    height: 300,
+    code: `import { useState } from 'react'
+import { TagInput } from '@/components/ui/tag-input'
+
+const [tags, setTags] = useState(['React', 'TypeScript'])
+
+<TagInput
+  aria-label="技术栈"
+  value={tags}
+  onChange={setTags}
+  maxTags={6}
+  maxTagLength={16}
+  placeholder="输入后按回车或逗号添加"
+/>`,
+  },
+  'number-input': {
+    title: 'Number Input',
+    category: '表单输入',
+    tier: 'ui',
+    description: '带步进按钮、范围约束与小数精度控制的数字输入。',
+    height: 280,
+    code: `import { useState } from 'react'
+import { NumberInput } from '@/components/ui/number-input'
+
+const [threshold, setThreshold] = useState<number | null>(12)
+
+<NumberInput
+  aria-label="告警阈值"
+  value={threshold}
+  onChange={setThreshold}
+  min={0}
+  max={100}
+  step={5}
+  placeholder="输入阈值"
 />`,
   },
   'counted-input': {
@@ -216,6 +257,60 @@ const RAW_COMPONENT_CATALOG = {
 <TimeText value={new Date(Date.now() - 3600000)} mode="both" />
 <TimeText value={null} fallback="尚未更新" />`,
   },
+  timeline: {
+    title: 'Timeline',
+    category: '数据展示',
+    tier: 'ui',
+    description: '按时间顺序展示操作、审批与状态流转记录。',
+    height: 330,
+    code: `import { Timeline } from '@/components/ui/timeline'
+
+<Timeline
+  items={[
+    { title: '提交申请', description: '张三提交了差旅报销', time: '09:30', tone: 'primary' },
+    { title: '财务复核', time: '10:15', tone: 'warning' },
+    { title: '审批通过', time: '11:02', tone: 'success' },
+  ]}
+/>`,
+  },
+  'image-viewer': {
+    title: 'Image Viewer',
+    category: '数据展示',
+    tier: 'ui',
+    description: '缩略图网格与全屏查看器，支持缩放、旋转、重置与键盘切换。',
+    height: 320,
+    code: `import { ImageViewer } from '@/components/ui/image-viewer'
+
+<ImageViewer
+  columns={3}
+  images={[
+    { src: '/images/product-1.jpg', alt: '产品正面', title: '正面' },
+    { src: '/images/product-2.jpg', alt: '细节特写', title: '细节' },
+    { src: '/images/product-3.jpg', alt: '包装展示', title: '包装' },
+  ]}
+/>`,
+  },
+  'metric-card': {
+    title: 'Metric Card',
+    category: '数据展示',
+    tier: 'ui',
+    description: '展示核心指标、趋势变化、加载态与补充说明。',
+    height: 380,
+    code: `import { MetricCard } from '@/components/ui/metric-card'
+
+<MetricCard
+  title="月度营收"
+  prefix="¥"
+  value="268,400"
+  description="已扣除退款金额"
+  trend={{ value: '12.5%', direction: 'up', label: '较上月' }}
+/>
+<MetricCard
+  title="订单退款率"
+  value="1.8%"
+  trend={{ value: '0.6%', direction: 'down', tone: 'positive', label: '较上周' }}
+/>`,
+  },
   steps: {
     title: 'Steps',
     category: '导航流程',
@@ -284,6 +379,29 @@ const RAW_COMPONENT_CATALOG = {
   variant="success"
   title="项目创建完成"
   description="现在可以开始添加你的组件。"
+/>`,
+  },
+  'confirm-dialog': {
+    title: 'Confirm Dialog',
+    category: '状态反馈',
+    tier: 'ui',
+    description: '受控确认对话框，内置危险操作样式与异步提交加载态。',
+    height: 250,
+    code: `import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+
+const [open, setOpen] = useState(false)
+
+<ConfirmDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="删除所选记录？"
+  description="删除后将无法恢复，请确认是否继续。"
+  tone="danger"
+  labels={{ confirm: '确认删除' }}
+  onConfirm={async () => {
+    await deleteRecords()
+  }}
 />`,
   },
   'page-header': {

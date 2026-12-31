@@ -25,8 +25,14 @@ const ITEMS_TO_INSTALL = [
   'data-table',
   'filter-bar',
   'date-picker',
+  'confirm-dialog',
+  'image-viewer',
+  'metric-card',
+  'number-input',
   'page-header',
   'copyable-text',
+  'tag-input',
+  'timeline',
   'input',
   'textarea',
   'select',
@@ -255,13 +261,19 @@ import { DataTable, type ColumnDef } from '@/components/business/data-table'
 import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
 import { PageHeader } from '@/components/business/page-header'
 import { CopyableText } from '@/components/ui/copyable-text'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DatePicker, DateRangePicker, type DateRangeValue } from '@/components/ui/date-picker'
+import { ImageViewer } from '@/components/ui/image-viewer'
 import { Input } from '@/components/ui/input'
+import { MetricCard } from '@/components/ui/metric-card'
 import { MultiSelect } from '@/components/ui/multi-select'
+import { NumberInput } from '@/components/ui/number-input'
 import { ResultCard } from '@/components/ui/result-card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { StatusTag } from '@/components/ui/status-tag'
+import { TagInput } from '@/components/ui/tag-input'
 import { Textarea } from '@/components/ui/textarea'
+import { Timeline } from '@/components/ui/timeline'
 
 type Row = { id: string; name: string }
 const columns: ColumnDef<Row>[] = [{ key: 'name', title: '名称', dataIndex: 'name' }]
@@ -270,6 +282,8 @@ export function SmokeApp() {
   const [date, setDate] = useState<Date | undefined>()
   const [range, setRange] = useState<DateRangeValue | undefined>()
   const [selected, setSelected] = useState<string[]>([])
+  const [tags, setTags] = useState<string[]>(['React'])
+  const [count, setCount] = useState<number | null>(1)
   const [value, setValue] = useState('')
   return (
     <div>
@@ -310,6 +324,12 @@ export function SmokeApp() {
       <ResultCard variant="danger" title="失败" />
       <ResultCard variant="info" title="提示" />
       <CopyableText copyText="secret">****</CopyableText>
+      <TagInput aria-label="标签" value={tags} onChange={setTags} maxTags={4} />
+      <NumberInput aria-label="数量" value={count} onChange={setCount} min={0} max={10} precision={2} />
+      <Timeline items={[{ title: '提交', time: '09:30', tone: 'primary' }]} />
+      <ImageViewer images={[{ src: '/example.jpg', alt: '示例', title: '示例' }]} columns={2} />
+      <MetricCard title="指标" value="123" trend={{ value: '5%', direction: 'up', label: '较上月' }} />
+      <ConfirmDialog open={false} onOpenChange={() => {}} title="确认" description="确认操作" onConfirm={() => {}} />
       <DataTable columns={columns} data={[{ id: '1', name: 'Item' }]} rowKey="id" />
     </div>
   )
@@ -364,6 +384,14 @@ function assertBuiltHost(dir) {
   assert.ok(
     css.includes('.jing-result-icon'),
     '编译产物应包含 .jing-result-icon 样式规则',
+  )
+  assert.ok(
+    css.includes('.jing-timeline-marker'),
+    '编译产物应包含 .jing-timeline-marker 样式规则',
+  )
+  assert.ok(
+    css.includes('.jing-metric-trend'),
+    '编译产物应包含 .jing-metric-trend 样式规则',
   )
   assert.ok(css.includes('color-mix'), '编译产物应包含 color-mix 表达式')
   assert.ok(css.includes('oklch'), '编译产物应保留宿主项目的 oklch 语义令牌值')
