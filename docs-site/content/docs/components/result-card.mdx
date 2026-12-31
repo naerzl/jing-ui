@@ -3,6 +3,14 @@ title: Result Card
 description: 成功、警告、错误和信息的整块结果反馈。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/result-card
+```
+
+安装会拉取 `utils` 与 `lucide-react`，并同时写入 `result-card.tsx` 与 `result-card.css`。
+
 ## 使用方法
 
 ```tsx
@@ -13,15 +21,40 @@ description: 成功、警告、错误和信息的整块结果反馈。
 />
 ```
 
+```tsx
+<ResultCard
+  variant="danger"
+  title="创建失败"
+  description="名称已存在，请修改后重试。"
+>
+  <div className="flex justify-center gap-2">
+    <Button variant="outline">返回修改</Button>
+    <Button>重新提交</Button>
+  </div>
+</ResultCard>
+```
+
 ## 属性
 
 | Prop          | 类型                                           | 默认        | 说明                                |
 | ------------- | ---------------------------------------------- | ----------- | ----------------------------------- |
-| `title`       | `ReactNode`                                    | 必填        | 结果标题                            |
+| `title`       | `ReactNode`                                    | 必填        | 结果标题，渲染为 `<h3>`             |
 | `variant`     | `'success' \| 'warning' \| 'danger' \| 'info'` | `'success'` | 语义状态                            |
 | `description` | `ReactNode`                                    | 未设置      | 补充说明                            |
 | `icon`        | `ReactNode`                                    | 随状态默认  | 自定义图标                          |
-| `children`    | `ReactNode`                                    | 未设置      | 额外操作区或详情内容                |
+| `children`    | `ReactNode`                                    | 未设置      | 额外操作区或详情内容，左对齐展示    |
 | `className`   | `string`                                       | 未设置      | 容器类名                            |
 
-安装时会同时带入 `result-card.css`，读取宿主 `--success`、`--warning`、`--destructive`、`--info` 语义令牌并内置回退色。
+## 交互说明
+
+- 纯展示组件，没有内部状态与请求；`variant` 决定默认图标与图标底色（成功对勾、警告三角、失败叉号、信息提示）。
+- 传入 `icon` 会替换默认图标；图标容器保留 `.jing-result-icon` 与 `data-variant`，样式通过 `result-card.css` 读取 `--success`、`--warning`、`--destructive`、`--info` 语义令牌并内置回退色。
+- `description` 仅在为真值时渲染；`children` 渲染在带顶距的整宽左对齐区域，可放置按钮组、详情列表或补充说明。
+- 组件不控制后续跳转或动作，操作由 `children` 中的宿主控件处理。
+
+## 无障碍说明
+
+- 标题渲染为 `<h3>`，为读屏提供标题层级；请结合页面结构确认级别合适，必要时由宿主在外层提供更高级标题。
+- 默认图标是装饰性 Lucide SVG，但图标容器未设置 `aria-hidden`；自定义图标若含可读内容，请自行设置 `aria-hidden="true"` 或提供文本替代。结果语义主要由 `title` 与 `description` 文案表达，不只依赖颜色和图标。
+- 组件没有 `role="status"` 或 `aria-live`，异步完成后出现的结果卡片不会自动播报；需要即时播报时由宿主用 `role="status"` 或 `aria-live` 包裹。
+- `children` 中的按钮与链接使用自身语义与焦点行为，请提供明确的可访问名称；组件本身不可聚焦，也不监听键盘。

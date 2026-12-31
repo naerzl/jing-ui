@@ -532,7 +532,7 @@ const [open, setOpen] = useState(false)
   },
   'ai-chat': {
     title: 'AI Chat',
-    category: '高级交互',
+    category: '业务块',
     tier: 'business',
     description:
       'AI 对话面板：消息流、思考与流式状态、快捷提问、复制重试与输入/停止控制。',

@@ -3,9 +3,19 @@ title: Select
 description: Radix Select 组合 API，额外提供可清空能力。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/select
+```
+
+此分发项属于**覆写原语**，安装会覆盖宿主项目的 `@ui/select.tsx`，并拉取 `utils`、`@radix-ui/react-select` 与 `lucide-react`。
+
 ## 使用方法
 
 ```tsx
+const [value, setValue] = useState('dev')
+
 <Select allowClear value={value} onValueChange={setValue}>
   <SelectTrigger aria-label="环境">
     <SelectValue placeholder="选择环境" />
@@ -17,15 +27,54 @@ description: Radix Select 组合 API，额外提供可清空能力。
 </Select>
 ```
 
+需要把清空映射为业务值时，可传入 `clearValue`（默认空字符串 `''`）：
+
+```tsx
+<Select
+  allowClear
+  clearValue="all"
+  value={status}
+  onValueChange={setStatus}
+  labels={{ clear: '重置状态筛选' }}
+>
+  {/* SelectTrigger / SelectContent / SelectItem */}
+</Select>
+```
+
 ## 属性
 
-| Prop           | 类型                      | 默认    | 说明                                        |
-| -------------- | ------------------------- | ------- | ------------------------------------------- |
-| `allowClear`   | `boolean`                 | `false` | 有值时在右侧显示清空按钮                    |
-| `clearValue`   | `string`                  | `''`    | 点击清空时传给 `onValueChange` 的值         |
-| `value`        | `string`                  | 未设置  | 受控值                                      |
-| `defaultValue` | `string`                  | 未设置  | 非受控初始值                                |
-| `onValueChange`| `(value: string) => void` | 未设置  | 选中或清空时触发                            |
-| `labels`       | `SelectLabels`            | 见下方  | 覆写清空按钮的无障碍文案                    |
+### `Select`
 
-`labels.clear` 可覆写清空按钮的无障碍名称，默认值为 `清除选择`。保留 `SelectGroup`、`SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem`、`SelectLabel`、`SelectSeparator` 等组合 API。清空按钮具备独立键盘交互（Enter / Space）与无障碍名称。
+| Prop             | 类型                          | 默认                    | 说明                                                               |
+| ---------------- | ----------------------------- | ----------------------- | ------------------------------------------------------------------ |
+| `allowClear`     | `boolean`                     | `false`                 | 有值时在触发器右侧显示清空控件                                     |
+| `clearValue`     | `string`                      | `''`                    | 点击清空时传给 `onValueChange` 的值                                |
+| `labels`         | `SelectLabels`                | `{ clear: '清除选择' }` | 覆写清空控件的无障碍名称                                           |
+| `value`          | `string`                      | 未设置                  | 受控值；传入 `value` 属性（含 `undefined`）时按受控处理            |
+| `defaultValue`   | `string`                      | 未设置                  | 非受控初始值                                                       |
+| `onValueChange`  | `(value: string) => void`     | 未设置                  | 选中选项或清空时触发                                               |
+| `disabled`       | `boolean`                     | `false`                 | 禁用触发器与选择（Radix Root 属性）                                |
+| `open` / `defaultOpen` | `boolean`               | 未设置                  | 受控/非受控展开状态（Radix Root 属性）                             |
+| `onOpenChange`   | `(open: boolean) => void`     | 未设置                  | 展开状态变化回调                                                   |
+| `name` / `required` | `string` / `boolean`       | 未设置                  | 表单字段名与必填约束（Radix Root 属性）                            |
+| `dir`            | `'ltr' \| 'rtl'`             | 未设置                  | 文本方向（Radix Root 属性）                                        |
+| `children`       | `ReactNode`                   | 必填                    | 组合子节点，如 `SelectTrigger`、`SelectContent`、`SelectItem`      |
+
+### 导出项
+
+导出 `Select`、`SelectGroup`、`SelectValue`、`SelectTrigger`、`SelectContent`、`SelectLabel`、`SelectItem`、`SelectSeparator`、`SelectScrollUpButton` 与 `SelectScrollDownButton`。`SelectContent` 默认使用 `position="popper"` 并渲染到 Portal，内置滚动上下按钮与宽度随触发器的视口。
+
+## 交互说明
+
+- 使用 Radix Select 的标准键盘与指针交互：点击触发器或按 `Enter` / `Space` / 方向键展开，方向键与 `Home` / `End` 移动高亮，`Enter` 选中，`Esc` 关闭并把焦点还给触发器。
+- 清空控件仅在 `allowClear` 为真且当前值非空（不等于 `undefined` 或 `''`）时出现；点击、`Enter` 或 `Space` 会阻止冒泡与默认行为（不展开下拉），并把内部值置空后回调 `onValueChange(clearValue)`。
+- 组件在受控与非受控模式下都会同步内部值；受控时 `onValueChange` 需要宿主更新 `value` 才会改变显示内容。
+- 下拉项支持 `disabled`，禁用项不可通过键盘或鼠标选中；`SelectContent` 内置滚动按钮和 Popper 定位。
+
+## 无障碍说明
+
+- 触发器是 Radix `Select.Trigger` 渲染的原生按钮，自带 `aria-expanded`、`aria-haspopup` 与弹出层关联；请通过 `SelectTrigger` 的 `aria-label` 或外部 `<label htmlFor>` 提供可访问名称。
+- 下拉内容由 Radix Select 提供 `listbox` / `option` 语义、键盘遍历、输入字符快速定位 与焦点管理；关闭后焦点返回触发器。
+- 清空控件使用 `role="button"`、`tabIndex={0}` 与 `aria-label`（来自 `labels.clear`，默认「清除选择」），支持 `Enter` / `Space`；实现上将其放在触发器内部并避免嵌套原生 `<button>`。
+- 清空图标与展开箭头是装饰性 SVG，未显式设置 `aria-hidden`；名称由外层触发器和清空控件的 `aria-label` 提供。
+- 禁用项通过 Radix 的 `aria-disabled` 暴露，不仅依赖透明度区分。

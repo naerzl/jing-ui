@@ -9,20 +9,31 @@ description: 组合官方 shadcn Calendar 的单日与日期范围选择器，�
 pnpm dlx shadcn@latest add naerzl/jing-ui/date-picker
 ```
 
-安装时会一并拉取官方 `button`、`calendar`、`popover` 原语及 `date-fns`、`react-day-picker` 依赖。
+安装时会一并拉取官方 `button`、`calendar`、`popover`、`utils` 原语，以及 `date-fns`、`react-day-picker`、`lucide-react` 与 `class-variance-authority` 依赖。
 
 ## 使用方法
 
 ```tsx
+import { useState } from 'react'
 import {
   DatePicker,
   DateRangePicker,
   DEFAULT_DATE_RANGE_PRESETS,
+  type DateRangeValue,
 } from '@/components/ui/date-picker'
 
-<DatePicker value={date} onChange={setDate} />
+const [date, setDate] = useState<Date | undefined>()
+const [range, setRange] = useState<DateRangeValue | undefined>()
+
+<DatePicker
+  aria-label="发布日期"
+  value={date}
+  onChange={setDate}
+  presets={[{ label: '今天', value: () => new Date() }]}
+/>
 
 <DateRangePicker
+  aria-label="统计周期"
   value={range}
   onChange={setRange}
   presets={DEFAULT_DATE_RANGE_PRESETS}
@@ -33,30 +44,53 @@ import {
 
 ### `DatePicker`
 
-| Prop           | 类型                                           | 说明                                            |
-| -------------- | ---------------------------------------------- | ----------------------------------------------- |
-| `value`        | `Date \| undefined`                            | 受控日期值                                      |
-| `defaultValue` | `Date \| undefined`                            | 非受控初始日期                                  |
-| `onChange`     | `(date: Date \| undefined) => void`            | 选中或清空日期时触发                            |
-| `placeholder`  | `string`                                       | 占位文案，默认 `'选择日期'`                     |
-| `formatStr`    | `string`                                       | `date-fns` 展示格式，默认 `'yyyy-MM-dd'`        |
-| `allowClear`   | `boolean`                                      | 是否显示清空按钮，默认 `true`                   |
-| `presets`      | `readonly DatePreset[]`                        | 快捷选项，支持传入 `Date` 或惰性工厂函数        |
-| `disabledDate` | `(date: Date) => boolean`                      | 禁用指定日期                                    |
-| `locale`       | `Locale`                                       | `date-fns` 区域设置，默认 `zhCN`                |
-| `labels`       | `{ clear?: string; presetsHeading?: string }`  | 覆写清空按钮无障碍标签与预设标题                |
+| Prop           | 类型                                       | 默认       | 说明                                                                 |
+| -------------- | ------------------------------------------ | ---------- | -------------------------------------------------------------------- |
+| `value`        | `Date \| undefined`                        | 未设置     | 受控日期值；传入非 `undefined` 时按受控处理                          |
+| `defaultValue` | `Date \| undefined`                        | 未设置     | 非受控初始日期                                                       |
+| `onChange`     | `(date: Date \| undefined) => void`        | 未设置     | 选中、清空或应用预设时触发                                           |
+| `placeholder`  | `string`                                   | `'选择日期'` | 未选择时的占位文案                                                  |
+| `formatStr`    | `string`                                   | `'yyyy-MM-dd'` | `date-fns` 展示格式                                               |
+| `allowClear`   | `boolean`                                  | `true`     | 有值且未禁用时显示清空按钮                                           |
+| `presets`      | `readonly DatePreset[]`                    | 未设置     | 快捷选项；`value` 可传 `Date` 或惰性工厂函数 `() => Date`            |
+| `disabled`     | `boolean`                                  | `false`    | 禁用触发器并隐藏清空按钮                                             |
+| `disabledDate` | `(date: Date) => boolean`                  | 未设置     | 传给 Calendar 的禁用日期判断                                         |
+| `locale`       | `Locale`                                   | `zhCN`     | `date-fns` 区域设置，用于展示格式与日历语言                          |
+| `labels`       | `{ clear?: string; presetsHeading?: string }` | 见下方说明 | 覆写清空按钮可访问名称与预设区标题                                   |
+| `align`        | `'start' \| 'center' \| 'end'`             | `'start'`  | 弹层相对触发器的对齐方式                                             |
+| `className`    | `string`                                   | 未设置     | 最外层容器类名                                                       |
+| `id`           | `string`                                   | 未设置     | 触发器按钮 ID，便于外部 `<label>` 关联                               |
+| `aria-label`   | `string`                                   | 未设置     | 触发器按钮的无障碍名称                                               |
 
 ### `DateRangePicker`
 
 除以下差异外，其余属性与 `DatePicker` 一致：
 
-| Prop             | 类型                                            | 说明                                       |
-| ---------------- | ----------------------------------------------- | ------------------------------------------ |
-| `value`          | `{ from?: Date; to?: Date } \| undefined`       | 受控日期范围                               |
-| `defaultValue`   | `{ from?: Date; to?: Date } \| undefined`       | 非受控初始范围                             |
-| `onChange`       | `(range: DateRangeValue \| undefined) => void`  | 范围变化或清空时触发                       |
-| `separator`      | `string`                                        | 起止日期分隔符，默认 `' 至 '`              |
-| `numberOfMonths` | `number`                                        | 同时展示的月份数，默认 `2`                 |
-| `presets`        | `readonly DateRangePreset[]`                    | 可直接传入导出的 `DEFAULT_DATE_RANGE_PRESETS` |
+| Prop             | 类型                                                | 默认       | 说明                                                               |
+| ---------------- | --------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `value`          | `{ from?: Date; to?: Date } \| undefined`           | 未设置     | 受控日期范围；传入非 `undefined` 时按受控处理                      |
+| `defaultValue`   | `{ from?: Date; to?: Date } \| undefined`           | 未设置     | 非受控初始范围                                                     |
+| `onChange`       | `(range: DateRangeValue \| undefined) => void`      | 未设置     | 范围变化、预设或清空时触发                                         |
+| `placeholder`    | `string`                                            | `'选择日期范围'` | 未选择时的占位文案                                              |
+| `separator`      | `string`                                            | `' 至 '`   | 起止日期之间的分隔符                                               |
+| `numberOfMonths` | `number`                                            | `2`        | 同时展示的月份数量                                                 |
+| `presets`        | `readonly DateRangePreset[]`                        | 未设置     | 可直接传入导出的 `DEFAULT_DATE_RANGE_PRESETS`（今天、近 7 天、近 30 天） |
 
-值类型采用原生 `Date`，与 `react-day-picker` 零转换对接。清空按钮与触发器保持兄弟节点结构，避免非法嵌套 `<button>`。
+`labels` 默认值为 `{ clear: '清除日期', presetsHeading: '快捷选择' }`，未传写的字段保持默认中文文案。
+
+## 交互说明
+
+- 触发器是 `type="button"` 的原生 Button，打开后展示官方 `calendar`；单日模式选中日期后自动关闭弹层，范围模式选择过程中保持打开，直到预设、清空、点击外部或按 `Esc`。
+- 范围显示依次为起始日期、`separator` 与结束日期；只选了 `from` 时仅显示起始日期；范围是否可清空以 `from` 是否存在为准。
+- `presets` 的工厂函数在点击时求值；点击预设会更新值并关闭弹层。`DEFAULT_DATE_RANGE_PRESETS` 以当天零点计算「今天」「近 7 天」「近 30 天」。
+- 清空按钮是触发器的兄弟节点而非嵌套按钮，点击后回调 `onChange(undefined)` 并关闭弹层；`disabled` 或 `allowClear={false}` 时不渲染。
+- 受控模式下宿主需在 `onChange` 中更新值；`value` 为 `undefined` 时组件按非受控方式使用 `defaultValue` 或内部状态。
+- `disabledDate` 会传给 Calendar 禁用指定日期；`align` 控制弹层对齐方向。
+
+## 无障碍说明
+
+- 触发器是原生按钮，带 `aria-expanded`；请通过 `aria-label` 或 `id` + 外部 `<label>` 提供稳定的可访问名称（按钮可见文本会随日期变化）。日历图标设置 `aria-hidden="true"`。
+- 清空按钮是独立原生按钮，`aria-label` 来自 `labels.clear`（默认「清除日期」），可键盘聚焦与触发；因与触发器为兄弟节点，不存在非法嵌套按钮。
+- 日历由官方 `calendar`（`react-day-picker` 10）渲染，提供日期网格与键盘导航；弹层基于官方 `popover`（Floating UI，非模态），打开时焦点移入弹层内可聚焦元素，按 `Esc` 关闭后焦点返回触发器，点击外部关闭时焦点留在所点击目标。
+- 区域设置通过 `locale` 同时作用于月份标题、星期与格式化文本；预设区标题使用 `labels.presetsHeading`，窄屏下隐藏视觉标题但预设按钮仍保留文案。
+- 禁用日期通过 Calendar 的禁用语义提供，不仅依赖样式；禁用状态会设置原生 `disabled` 并隐藏清空按钮。

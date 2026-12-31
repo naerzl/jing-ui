@@ -60,11 +60,13 @@ const [files, setFiles] = useState<FileUploadItem[]>([])
 | `id`       | `string`                                          | 队列项唯一标识               |
 | `name`     | `string`                                          | 文件名                       |
 | `size`     | `number`                                          | 文件大小（字节）             |
-| `type`     | `string`                                          | MIME 类型                    |
-| `file`     | `File`                                            | 原始文件，可再次传给上传实现 |
+| `type`     | `string`                                          | 可选 MIME 类型               |
+| `file`     | `File`                                            | 可选原始文件，可再次传给上传实现 |
 | `status`   | `'ready' \| 'uploading' \| 'success' \| 'error'`  | 当前状态                     |
 | `progress` | `number`                                          | 上传进度，0–100              |
 | `error`    | `string`                                          | 上传失败原因                 |
+
+`FileUploadStatus` 即 `'ready' \| 'uploading' \| 'success' \| 'error'`；`onReject` 的 `reason` 类型为 `'type' \| 'size' \| 'count' \| 'duplicate'`。
 
 `FileUploadRequest`：`{ onProgress: (percent: number) => void; signal: AbortSignal }`。`signal` 会在移除上传中的文件、单文件替换、重试新一次上传或组件卸载时中止。
 
@@ -96,7 +98,7 @@ const [files, setFiles] = useState<FileUploadItem[]>([])
 ## 交互说明
 
 - 选择文件支持点击拖拽区、拖拽文件释放与键盘聚焦后触发原生文件选择；拖拽文案会切换为「松开鼠标即可添加文件」。
-- 校验按 `accept` 类型、`maxSize` 大小、`maxFiles` 数量与重复文件顺序执行；未通过的文件不会进入队列，而是汇总在 `role="alert"` 提示区并通过 `onReject` 逐个回调。
+- 校验按规则执行：多文件模式逐个检查重复文件与 `maxFiles` 数量，再校验 `accept` 类型与 `maxSize` 大小；单文件模式先校验首个文件的类型与大小，超出首个的额外文件按数量拒绝。未通过的文件不会进入队列，而是汇总在 `role="alert"` 提示区并通过 `onReject` 逐个回调。
 - `upload` 回调内调用 `onProgress(0–100)` 会实时更新原生 `<progress>` 与百分比；Promise resolve 后进入 `success`，reject 后进入 `error` 并展示错误信息（优先使用 `Error.message`）。
 - 上传失败的文件在队列内提供重试按钮，重试会重新调用 `upload`；移除上传中的文件会中止对应请求，组件卸载时也会中止所有进行中的请求。
 - 单文件模式下，只有新文件通过校验才会替换原文件；校验失败时保留原文件并展示提示。
@@ -105,6 +107,6 @@ const [files, setFiles] = useState<FileUploadItem[]>([])
 ## 无障碍说明
 
 - 拖拽区使用 `<label>` 包裹原生 `<input type="file">`，键盘可聚焦并唤起文件选择器，焦点环由 `focus-within` 呈现。
-- 校验失败汇总区带有 `role="alert"` 与可访问名称，移除、重试、关闭按钮均有包含文件名的中文 `aria-label`。
+- 校验失败汇总区带有 `role="alert"` 与可访问名称；移除与重试按钮带包含文件名的中文 `aria-label`，关闭提示按钮使用「关闭提示」名称。成功与失败状态文本本身没有 `aria-live`，失败汇总通过 `role="alert"` 播报。
 - 上传进度使用原生 `<progress>` 元素并带 `max`、`value` 与 `aria-label`，读屏自动识别为 `progressbar`。
 - 状态变化不会移动焦点；失败原因与成功状态均保留清晰的可读文案，不仅依赖颜色区分。

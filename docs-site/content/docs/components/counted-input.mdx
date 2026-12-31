@@ -20,4 +20,28 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/counted-input
 <CountedInput type="text" unit="kg" maxLength={12} aria-label="重量" />
 ```
 
-`CountedInputProps` 继承 `Input` 的常规属性，增加 `unit?: string` 和 `showCount?: boolean`。传入 `maxLength` 时默认显示计数；可传 `showCount={false}` 隐藏。支持受控 `value` 和非受控 `defaultValue`。`className` 作用于外层容器，输入框宽度随容器变化。
+## 属性
+
+| Prop                     | 类型                          | 默认    | 说明                                                               |
+| ------------------------ | ----------------------------- | ------- | ------------------------------------------------------------------ |
+| `unit`                   | `string`                      | 未设置  | 输入框右侧单位后缀                                                 |
+| `showCount`              | `boolean`                     | `true`  | 与数值型 `maxLength` 同时传入时显示 `length/maxLength` 计数        |
+| `maxLength`              | `number`                      | 未设置  | 传给内部输入框的最大长度并决定是否显示计数                         |
+| `value` / `defaultValue` | 原生 `input` Props            | 未设置  | 受控/非受控值，计数长度随当前值计算                                |
+| `onChange`               | 原生 `onChange`               | 未设置  | 变更时先更新内部计数，再调用宿主回调                               |
+| `className`              | `string`                      | 未设置  | 作用于外层相对定位容器（`relative w-full`）                        |
+| 其余属性 / `ref`         | 原生 `input` Props            | —       | 除 `size` 外透传给内部 `Input`                                     |
+
+## 交互说明
+
+- 仅在 `showCount` 为真且 `maxLength` 为数值时显示计数器；`showCount` 默认为 `true`。
+- 非受控模式下内部记录输入长度并随 `onChange` 更新；受控模式下计数由 `value` 长度决定，宿主需同步更新 `value`。
+- `unit` 与计数器通过绝对定位覆盖在输入框右侧（`pointer-events-none`），并给输入框追加右侧内边距避免遮挡；非受控与受控输入均可使用。
+- 该组件已废弃，推荐迁移到覆写原语 `Input` 的 `showCount` 与 `unit` 属性；`Input` 使用 flex 容器布局，避免固定内边距遮挡长文本。
+
+## 无障碍说明
+
+- 内部使用官方 `Input` 原语渲染原生 `<input>`，`id`、`aria-label` 等原生属性与 `ref` 透传；请为输入提供可访问名称。
+- 单位与计数是普通 `<span>` 文本，绝对定位且 `pointer-events-none`，不会进入 Tab 顺序；没有 `aria-live`，也不会自动关联 `aria-describedby`。
+- 禁用、只读与焦点样式沿用内部 `Input` 原语；迁移到 `Input` 后单位按钮可聚焦输入并带 `“<单位>，聚焦输入框”` 名称。
+- 安装本项会覆写宿主 `input` 原语，升级前请确认输入框定制差异。

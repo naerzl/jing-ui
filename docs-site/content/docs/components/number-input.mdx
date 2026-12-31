@@ -9,6 +9,8 @@ description: 带步进按钮、范围约束、小数精度与键盘调整的数�
 pnpm dlx shadcn@latest add naerzl/jing-ui/number-input
 ```
 
+安装仅依赖 `utils` 与 `lucide-react`。
+
 ## 使用方法
 
 ```tsx
@@ -55,4 +57,13 @@ const [threshold, setThreshold] = useState<number | null>(12)
 - 按 `ArrowUp` / `ArrowDown` 按 `step` 增减；按 `Enter` 或失焦提交当前输入并格式化展示。
 - 输入过程中的数值会立即按 `min` / `max` 收敛并按 `precision` 舍入；无法解析的文本在失焦后恢复为上一个有效值。
 - 未填写时以 `0` 为基准加减并按范围收敛。`step` 为小数时会自动推断所需小数位，避免浮点误差（如 `0.2 + 0.1` 显示为 `0.3`）。
-- 到达 `min` 或 `max` 时对应步进按钮禁用；`readOnly` 时禁用全部步进操作。
+- `precision` 会被限制在 0–20 之间；到达 `min` 或 `max` 时对应步进按钮禁用；`readOnly` 时禁用全部步进操作，但输入框仍可聚焦复制。
+- 受控模式（传入 `value`，包括 `null`）下由宿主更新数值；仅当规范化后的值与当前值不同才会触发 `onChange`。
+
+## 无障碍说明
+
+- 输入框带 `role="spinbutton"`、`aria-valuemin`、`aria-valuemax` 与 `aria-valuenow`（空值为 `undefined`），并通过 `id` 或 `aria-label` 提供可访问名称；请始终提供名称。
+- 输入框支持 `ArrowUp` / `ArrowDown` 步进、`Enter` 提交，`inputMode="decimal"` 便于移动端输入；外层容器通过 `focus-within` 显示焦点环。
+- 减号与加号是原生按钮，`aria-label` 默认为「减少」「增加」，可由 `labels` 覆写；图标设置 `aria-hidden="true"`，到达边界、只读或禁用时设置原生 `disabled`。
+- `controls={false}` 会移除步进按钮，但键盘方向键仍可按 `step` 调整；`readOnly` 时输入框保持只读可聚焦，步进与方向键修改都会被忽略。
+- 数值变化通过 `aria-valuenow` 暴露，但组件没有额外的 `aria-live` 播报；需要读屏实时提示时由宿主结合 `onChange` 处理。

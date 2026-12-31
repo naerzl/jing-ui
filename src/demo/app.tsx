@@ -233,7 +233,8 @@ function Specimen({ name }: { name: ComponentId }) {
                 覆写官方原语
               </span>
             ) : null}
-            {component.tier === 'business' ? (
+            {component.tier === 'business' &&
+            component.category !== '业务块' ? (
               <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground">
                 业务块
               </span>

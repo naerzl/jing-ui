@@ -9,7 +9,7 @@ description: 缩略图网格与全屏图片查看器，支持缩放、旋转、�
 pnpm dlx shadcn@latest add naerzl/jing-ui/image-viewer
 ```
 
-组件组合官方 `dialog` 原语实现全屏查看器，安装时会一并拉取 `dialog`、`button`、`utils` 及 `lucide-react` 依赖。
+组件组合官方 `dialog` 原语实现全屏查看器，安装时会一并拉取 `dialog`、`utils` 及 `lucide-react` 依赖（无 `button` 依赖）。
 
 ## 使用方法
 
@@ -36,12 +36,21 @@ import { ImageViewer } from '@/components/ui/image-viewer'
 | `className`          | `string`                                                   | 未设置  | 缩略图网格类名                                                             |
 | `thumbnailClassName` | `string`                                                   | 未设置  | 单个缩略图按钮类名                                                         |
 
-`labels` 默认值：`title: '图片预览'`、`open: '查看图片'`、`zoomIn: '放大'`、`zoomOut: '缩小'`、`rotate: '旋转'`、`reset: '重置视图'`、`previous: '上一张'`、`next: '下一张'`。
+`labels` 默认值：`title: '图片预览'`、`open: '查看图片'`、`zoomIn: '放大'`、`zoomOut: '缩小'`、`rotate: '旋转'`、`reset: '重置视图'`、`previous: '上一张'`、`next: '下一张'`、`description: '使用方向键切换图片，按 Esc 关闭。'`。
 
 ## 交互说明
 
 - 点击任意缩略图打开全屏查看器并定位到对应图片；标题优先展示图片 `title`，未设置时使用 `labels.title`。
-- 工具栏提供缩小、缩放比例、放大、顺时针旋转 90° 与重置视图；缩放范围 50%–300%，每次 25%。
-- 多图时展示「上一张 / 下一张」与底部缩略条；切换图片会自动重置缩放与旋转。
-- 键盘支持：`←` / `→` 切换图片，`+` / `=` 放大，`-` 缩小，`0` 重置视图，`Esc` 关闭查看器。
-- 查看器基于官方 `dialog`，自带焦点陷阱、背景滚动锁定与遮罩关闭；`alt` 会作为图片替代文本并同步给读屏软件。
+- 工具栏提供缩小、缩放比例、放大、顺时针旋转 90° 与重置视图；缩放范围 50%–300%，每次 25%，到达边界时对应按钮禁用。
+- 多图时展示「上一张 / 下一张」与底部缩略条；上一张/下一张在首尾禁用且不循环，切换图片会自动重置缩放与旋转。
+- 键盘支持：`←` / `→` 切换图片（到达首尾时忽略），`+` / `=` 放大，`-` 缩小，`0` 重置视图，`Esc` 关闭查看器；快捷键在查看器内容上监听，需先打开并聚焦弹层。
+- 查看器基于官方 `dialog`，自带焦点陷阱、背景滚动锁定与遮罩关闭；关闭弹层会重置缩放与旋转。`alt` 会作为图片替代文本并同步给读屏软件；缩略图使用 `loading="lazy"`。
+- 相同 `src`/`alt`/`title` 的重复图片通过内部出现序号生成 key，不会冲突。
+
+## 无障碍说明
+
+- 缩略图是原生 `button`，`aria-label` 为「`labels.open` + 图片 `alt`（或 `title`/序号）」，例如「查看图片 产品正面」；内部 `img` 的 `alt` 使用 `alt ?? title ?? ''`，标题角标为普通文本。
+- 全屏查看器基于 Radix `dialog`：具备对话框语义、焦点陷阱、背景滚动锁定、遮罩点击与 `Esc` 关闭，关闭后焦点返回触发缩略图。
+- 弹层标题使用 `DialogTitle`（显示 `title` 或 `labels.title`），并提供仅读屏可见的 `DialogDescription`（`alt` 与 `labels.description`）；主图 `alt` 随当前图片更新。
+- 工具栏与翻页按钮均有中文 `aria-label`（可由 `labels` 覆写），图标设置 `aria-hidden="true"`；图片序号与缩放比例使用 `aria-live="polite"`，切换图片和缩放时会播报。
+- 底部缩略条按钮的 `aria-label` 为「`labels.open` + 序号」，当前项设置 `aria-current="true"`；缩略条图片 `alt=""` 避免重复朗读。

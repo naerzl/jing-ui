@@ -11,10 +11,56 @@ description: 内部辅助项：Input 与 Textarea 共用的字数计数共享模
 pnpm dlx shadcn@latest add naerzl/jing-ui/input-count
 ```
 
+安装仅依赖 `utils`，写入 `@ui/input-count.tsx`；`input` 与 `textarea` 通过 `registryDependencies` 以 `#v0.6.0` 锁定引用本项。
+
 ## 使用方法
 
 ```tsx
 <InputCount length={7} maxLength={30} layout="inline" />
 ```
 
-`length`、`maxLength` 必填；`layout` 为 `inline` 或 `overlay`，默认 `overlay`。同时导出 `useInputCount`、`getInputValueLength` 与宽度类名辅助函数，供输入组件复用。
+```tsx
+import {
+  getInputCountWrapperClassName,
+  getInputValueLength,
+  InputCount,
+  useInputCount,
+} from '@/components/ui/input-count'
+
+const [length, setLength] = useInputCount({ value, defaultValue })
+```
+
+## 属性
+
+### `InputCount`
+
+| Prop        | 类型                    | 默认        | 说明                                                   |
+| ----------- | ----------------------- | ----------- | ------------------------------------------------------ |
+| `length`    | `number`                | 必填        | 当前字符数                                             |
+| `maxLength` | `number`                | 必填        | 最大字符数                                             |
+| `layout`    | `'inline' \| 'overlay'` | `'overlay'` | `overlay` 绝对定位在右下；`inline` 作为行内不换行元素   |
+| `className` | `string`                | 未设置      | 追加到计数元素的类名                                   |
+
+### 共享导出
+
+| 导出项                           | 说明                                                                 |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `getInputValueLength(value)`     | 计算 `string \| number \| readonly string[] \| undefined` 的字符长度（数组拼接后计长，`undefined` 为 `0`） |
+| `getInputCountWrapperClassName(className)` | 从输入类名中筛出宽度与 flex 布局相关类，兼容响应式前缀与 `!` 重要修饰符 |
+| `useInputCount({ value, defaultValue })` | 返回 `[length, setLength]`；传入 `value` 时按受控值计算长度，否则使用内部状态 |
+| `WithInputCountProps`            | `{ showCount?: boolean }`，供 `Input` / `Textarea` 复用               |
+
+## 交互说明
+
+- 纯展示计数，没有点击或键盘行为；`InputCount` 渲染为 `length/maxLength` 文本并设置 `pointer-events-none`。
+- `layout="overlay"` 使用 `absolute bottom-2 right-3` 依赖定位父容器；`layout="inline"` 使用 `shrink-0 whitespace-nowrap`，可放进 flex 容器。
+- `useInputCount` 在受控模式下实时读取 `value` 长度；非受控模式由 `Input` / `Textarea` 在 `onChange` 时调用返回的 setter 更新长度。
+- `getInputCountWrapperClassName` 只保留宽度（`w-*`、`min-w-*`、`max-w-*`、`basis-*`）、`flex-1`/`flex-auto`/`flex-initial`/`flex-none`、`grow*` 与 `shrink*` 类，其余颜色、边框、圆角类不会被移动到外层容器。
+- 该分发项不在公开目录展示，API 供 `input` 与 `textarea` 内部复用，后续可能随内部实现调整。
+
+## 无障碍说明
+
+- `InputCount` 输出普通 `<span>` 文本，没有 `aria-live` 或 `role="status"`，也不会自动通过 `aria-describedby` 关联输入框；需要读屏播报时由使用它的输入组件或宿主补充。
+- 计数使用 `text-muted-foreground` 与 `pointer-events-none`，不会拦截输入框点击；它本身不可聚焦。
+- 真正的可访问名称、禁用状态与焦点环由 `Input` / `Textarea` 的内部原生控件提供；本辅助项不单独渲染输入控件。
+- 仅提供共享辅助的样式与工具，不包含任何网络、存储或全局副作用。

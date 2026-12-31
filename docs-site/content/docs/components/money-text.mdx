@@ -3,20 +3,44 @@ title: Money Text
 description: 金额格式化，支持千分位、货币符号、分转元与等宽数字对齐。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/money-text
+```
+
+安装仅依赖 `utils`。
+
 ## 使用方法
 
 ```tsx
 <MoneyText value="12345678901234567890" fromCents />
 <MoneyText value="2680.5" currency="¥" />
+<MoneyText value={null} fallback="暂无金额" />
 ```
 
 ## 属性
 
-| Prop             | 类型                              | 默认    | 说明                                     |
-| ---------------- | --------------------------------- | ------- | ---------------------------------------- |
-| `value`          | `number \| string \| null \| undefined` | 必填    | 金额数值，推荐传字符串以保留大数精度     |
-| `currency`       | `string`                          | `'¥'`   | 货币符号前缀                             |
-| `fractionDigits` | `number`                          | `2`     | 展示小数位（按字符串截取并补零，不舍入） |
-| `fromCents`      | `boolean`                         | `false` | 为真时通过字符串移位执行「分 → 元」换算  |
-| `fallback`       | `string`                          | `'—'`   | 空值或非法数值占位                       |
-| `className`      | `string`                          | 未设置  | 自定义类名（默认启用 `tabular-nums`）    |
+| Prop             | 类型                              | 默认    | 说明                                                                 |
+| ---------------- | --------------------------------- | ------- | -------------------------------------------------------------------- |
+| `value`          | `number \| string \| null \| undefined` | 必填 | 金额数值，推荐传字符串以保留大数精度                                |
+| `currency`       | `string`                          | `'¥'`   | 货币符号前缀                                                         |
+| `fractionDigits` | `number`                          | `2`     | 展示小数位（按字符串截取并补零，不舍入）                             |
+| `fromCents`      | `boolean`                         | `false` | 为真时通过字符串移位执行「分 → 元」换算                              |
+| `fallback`       | `string`                          | `'—'`   | `null` / `undefined` / 空字符串或非法分值时显示的占位                 |
+| `className`      | `string`                          | 未设置  | 自定义类名（正常值默认启用 `tabular-nums`）                           |
+
+## 交互说明
+
+- 纯展示组件，无交互与状态。金额格式化基于字符串处理：`fromCents` 通过字符串移位换算分到元，避免浮点大数精度丢失，例如 `"12345678901234567890"` 显示为 `¥123,456,789,012,345,678.90`。
+- `fractionDigits` 只影响展示：小数部分截取到指定长度并补零，不做四舍五入；设为 `0` 时不显示小数点。负数保留负号与千分位。
+- 只有 `value` 为 `null`、`undefined`、`''`，或 `fromCents` 解析失败（如 `"abc"`）时才显示 `fallback`；数字 `0` 会正常显示为 `¥0.00`。
+- `currency` 为空字符串时不显示符号前缀；`fallback` 文本使用次要文字色（空值路径）或原样返回（非法分值路径，保留传入的 `className`）。
+- 若 `fromCents` 传入带多于两位小数的分值，换算后仍按 `fractionDigits` 截断展示。
+
+## 无障碍说明
+
+- 组件输出普通 `<span>` 文本，没有额外 `role` 或 `aria-label`；读屏按文本朗读货币符号与数字，数字中的千分位逗号也会被读入。
+- 正常值默认带 `tabular-nums` 便于等宽对齐；空值占位使用 `text-muted-foreground/70`，仍可被读屏读取。
+- 货币符号渲染在独立 `<span>` 中，未被 `aria-hidden`；需要更明确读法的场景（例如读作「人民币」）由宿主传入 `aria-label` 或先格式化文本。
+- 纯展示元素不可聚焦，也不响应键盘；`className` 可覆盖排版与颜色。

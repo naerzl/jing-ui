@@ -31,10 +31,10 @@
     "file-upload",
     "bubble-popover",
     "command-palette",
-    "ai-chat",
     "---业务块---",
     "page-header",
     "filter-bar",
-    "data-table"
+    "data-table",
+    "ai-chat"
   ]
 }

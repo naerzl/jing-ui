@@ -9,6 +9,8 @@ description: 保留原生输入框 Props，支持字数统计、单位后缀与�
 pnpm dlx shadcn@latest add naerzl/jing-ui/input
 ```
 
+此分发项属于**覆写原语**，安装会覆盖宿主项目的 `@ui/input.tsx`，并自动拉取 `utils` 与内部辅助项 `input-count`。
+
 ## 使用方法
 
 ```tsx
@@ -16,12 +18,49 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/input
 <Input type="number" min={0} placeholder="仅输入非负数" />
 ```
 
+```tsx
+import { useState } from 'react'
+import { Input } from '@/components/ui/input'
+
+const [name, setName] = useState('Jing UI')
+
+<Input
+  aria-label="组件名称"
+  value={name}
+  onChange={(event) => setName(event.target.value)}
+  maxLength={24}
+  showCount
+  unit="字"
+/>
+```
+
 ## 属性
 
-| Prop           | 类型             | 说明                                            |
-| -------------- | ---------------- | ----------------------------------------------- |
-| `showCount`    | `boolean`        | 与数值型 `maxLength` 同时传入时显示字数         |
-| `unit`         | `string`         | 输入框右侧单位；空字符串视为无单位              |
-| `type` / `min` | 原生 input Props | `type="number"` 时按 `min` 过滤不合法的输入草稿 |
+| Prop                       | 类型                                     | 默认    | 说明                                                                       |
+| -------------------------- | ---------------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `showCount`                | `boolean`                                | `false` | 与数值型 `maxLength` 同时传入时显示字数                                    |
+| `unit`                     | `string`                                 | 未设置  | 输入框右侧单位；空字符串视为无单位                                         |
+| `type`                     | 原生 `input` Props                       | 未设置  | `type="number"` 时启用数值草稿过滤                                         |
+| `min`                      | `number \| string`                       | 未设置  | 数值过滤下界：未设置、非数字或小于 0 时允许负数，否则拒绝负号              |
+| `maxLength`                | `number`                                 | 未设置  | 原生最大长度；同时决定 `showCount` 是否显示计数                            |
+| `value` / `defaultValue`   | `string \| number \| readonly string[]`  | 未设置  | 受控/非受控值；计数长度随值更新                                            |
+| `onChange`                 | `React.ChangeEventHandler<HTMLInputElement>` | 未设置 | 原生变更回调；被过滤的非法数值草稿不会触发                                 |
+| `disabled`                 | `boolean`                                | `false` | 禁用输入并应用禁用样式                                                     |
+| `className`                | `string`                                 | 未设置  | 无单位/计数时作用于 `<input>`；有后缀或计数时作用于外层容器                |
+| `id` / `aria-label` 等     | 原生 `input` Props                       | 未设置  | 其余属性与 `ref` 原样透传给内部 `<input>`                                  |
 
-其余属性、`ref`、`onChange` 均沿用原生输入框。带单位或计数时，`className` 作用于外层输入容器。迁入时将项目专用颜色类替换为 shadcn 语义令牌。
+## 交互说明
+
+- 传入 `value` 时计数读取受控值长度；未传 `value` 时由组件内部状态跟随输入更新。`value` 为空字符串时计数为 `0`。
+- `type="number"` 时只接受数字草稿：按 `min` 判断是否允许负数，允许单个小数点；不合法草稿会被忽略且不触发 `onChange`。原生 `maxLength` 对 `type="number"` 不限制输入长度，这是浏览器行为。
+- 只有 `showCount` 为真且 `maxLength` 为数值时才渲染计数，形如 `7/24`。
+- 带 `unit` 时右侧渲染单位按钮：鼠标按下会聚焦同一容器内的输入框并阻止默认行为，不改变输入值，也不会进入 Tab 顺序。
+- 受控模式需要宿主在 `onChange` 中更新 `value`，否则计数与显示内容不会变化。
+
+## 无障碍说明
+
+- 内部是原生 `<input>`，`id`、`aria-label`、`aria-describedby`、`placeholder` 等属性原样透传；宿主需通过 `<label htmlFor>` 或 `aria-label` 提供可访问名称，占位符不能替代标签。
+- 带单位或计数时外层容器通过 `focus-within` 显示焦点环；`data-slot="input-group-control"` 标记内部输入框，禁用状态同时设置原生 `disabled` 与 `data-disabled`。
+- 单位后缀是带可访问名称「`<单位>`，聚焦输入框」的 `button`，但设置 `tabIndex={-1}`，键盘用户不会额外停留。
+- 计数是普通 `<span>` 文本，没有 `aria-live`，也不会自动通过 `aria-describedby` 关联输入框；需要读屏实时播报或说明时由宿主补充。
+- 禁用时降低透明度并设置 `cursor-not-allowed`，数值过滤不会吞掉合法输入。

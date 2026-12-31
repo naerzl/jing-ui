@@ -3,13 +3,32 @@ title: Empty State
 description: 可组合的空状态，图标、说明与操作由调用方提供。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/empty-state
+```
+
+安装会拉取 `utils` 与 `lucide-react`（默认图标使用 `Inbox`）。
+
 ## 使用方法
 
 ```tsx
 <EmptyState
-  title="还没有数据"
-  description="创建第一条记录后会显示在这里。"
-  action={<Button onClick={onCreate}>创建记录</Button>}
+  title="还没有项目"
+  description="创建第一个项目，开始整理你的组件。"
+  action={<Button onClick={onCreate}>创建项目</Button>}
+/>
+```
+
+```tsx
+import { FolderOpen } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
+
+<EmptyState
+  icon={<FolderOpen aria-hidden="true" />}
+  title="没有匹配的记录"
+  description="调整筛选条件后重试。"
 />
 ```
 
@@ -17,8 +36,23 @@ description: 可组合的空状态，图标、说明与操作由调用方提供�
 
 | Prop          | 类型        | 默认              | 说明                         |
 | ------------- | ----------- | ----------------- | ---------------------------- |
-| `title`       | `ReactNode` | 必填              | 空状态主标题                 |
+| `title`       | `ReactNode` | 必填              | 空状态主标题，渲染为 `<h3>`  |
 | `description` | `ReactNode` | 未设置            | 解释空白原因与下一步说明     |
 | `icon`        | `ReactNode` | Lucide `Inbox`    | 自定义插图或图标             |
 | `action`      | `ReactNode` | 未设置            | 操作按钮插槽                 |
 | `className`   | `string`    | 未设置            | 容器类名                     |
+
+## 交互说明
+
+- 纯展示组件，不发起数据请求，也没有内部状态；所有文案与操作由调用方提供。
+- `icon` 未传时渲染默认 `Inbox` 图标；自定义图标会替换默认图标。
+- `description` 与 `action` 仅在为真值时渲染；`action` 可放任意按钮或链接，组件不拦截点击。
+- 容器使用居中纵向布局，适合放在表格、列表或卡片内，也可通过 `className` 覆盖间距与背景。
+- 组件本身不负责空状态判断，由宿主根据数据状态决定是否渲染。
+
+## 无障碍说明
+
+- 标题渲染为 `<h3>`，为屏幕阅读器提供标题层级；请确保当前页面上下文中标题级别合理，必要时由宿主外层调整。
+- 图标容器设置 `aria-hidden="true"`，默认图标和自定义图标都不会作为独立图形被朗读；如自定义图标承载信息，请由外层文案表达。
+- `description` 是普通段落文本；组件没有 `role="status"` 或 `aria-live`，空状态出现时不会自动播报，需要动态播报的场景由宿主结合 `aria-live` 或 `role="status"` 包装。
+- `action` 中的按钮或链接使用自身语义，请为其提供清晰的可访问名称；组件不移动焦点、不提供键盘快捷键。

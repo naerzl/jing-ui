@@ -9,6 +9,8 @@ description: 内置无依赖复制反馈的可复制文本，支持展示文案�
 pnpm dlx shadcn@latest add naerzl/jing-ui/copyable-text
 ```
 
+安装仅依赖 `utils` 与 `lucide-react`，复制逻辑不依赖 Toast 或全局状态库。
+
 ## 使用方法
 
 ```tsx
@@ -23,16 +25,35 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/copyable-text
 
 ## 属性
 
-| Prop              | 类型                                                    | 说明                                                       |
-| ----------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| `children`        | `ReactNode`                                             | 展示内容；未传 `copyText` 且为字符串/数字时作为复制内容    |
-| `copyText`        | `string`                                                | 实际写入剪贴板的文本，适用于脱敏展示场景                   |
-| `truncate`        | `boolean`                                               | 单行省略截断，并附带 `title` 悬停提示                      |
-| `resetDelay`      | `number`                                                | 状态复位毫秒数，默认 `2000`                                |
-| `showCopiedLabel` | `boolean`                                               | 复制成功/失败后是否在图标旁展示短文案，默认 `false`        |
-| `labels`          | `{ copy?: string; copied?: string; copyFailed?: string }` | 覆写无障碍与反馈文案（默认中文）                           |
-| `onCopy`          | `(text: string) => void`                                | 复制成功回调，可按需联动宿主项目的 Toast                   |
-| `onCopyError`     | `(error: unknown) => void`                              | 复制失败回调                                               |
-| `disabled`        | `boolean`                                               | 禁用复制按钮                                               |
+| Prop              | 类型                                                    | 默认    | 说明                                                                 |
+| ----------------- | ------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| `children`        | `ReactNode`                                             | 未设置  | 展示内容；未传 `copyText` 且为字符串或数字时作为复制内容              |
+| `copyText`        | `string`                                                | 未设置  | 实际写入剪贴板的文本，适用于脱敏展示场景；未传 `children` 时也作为展示文本 |
+| `truncate`        | `boolean`                                               | `false` | 单行省略截断，并为字符串/数字内容或 `copyText` 添加 `title` 悬停提示  |
+| `resetDelay`      | `number`                                                | `2000`  | 复制成功/失败状态复位前的毫秒数                                      |
+| `showCopiedLabel` | `boolean`                                               | `false` | 复制成功或失败时是否在图标旁展示短文案                               |
+| `labels`          | `{ copy?: string; copied?: string; copyFailed?: string }` | 见下方说明 | 覆写按钮名称与反馈文案                                            |
+| `onCopy`          | `(text: string) => void`                                | 未设置  | 复制成功回调，可按需联动宿主项目 Toast                               |
+| `onCopyError`     | `(error: unknown) => void`                              | 未设置  | 复制失败回调                                                         |
+| `disabled`        | `boolean`                                               | `false` | 禁用复制按钮                                                         |
+| `className`       | `string`                                                | 未设置  | 最外层 `span` 类名                                                   |
+| `buttonClassName` | `string`                                                | 未设置  | 复制按钮类名                                                         |
 
-优先使用 `navigator.clipboard.writeText`，在不可用或受限环境下自动降级为离屏 `textarea` + `document.execCommand('copy')`；两者均失败时切换为错误态并触发 `onCopyError`。
+`labels` 默认值为 `{ copy: '复制', copied: '已复制', copyFailed: '复制失败' }`。
+
+## 交互说明
+
+- 优先使用 `navigator.clipboard.writeText`；在不可用或受限环境下自动降级为离屏 `textarea` + `document.execCommand('copy')`，两者均失败时进入错误态并触发 `onCopyError`。
+- 复制内容优先取 `copyText`；否则若 `children` 是字符串或数字则复制其文本，其他情况下复制内容为空并禁用按钮。
+- 复制成功后按钮切换为对勾图标，失败后切换为警示图标；在 `resetDelay` 后复位。连续点击会重新计时，定时器在卸载时清理。
+- `onCopy` 只在成功时调用并传入实际写入的文本，`onCopyError` 只在失败时调用；组件自身不弹出 Toast。
+- `truncate` 仅影响展示层（`truncate` + `title`），不会修改复制文本。
+- `disabled` 或没有可复制文本时按钮为原生禁用状态。
+
+## 无障碍说明
+
+- 复制按钮是原生 `button`，`aria-label` 与 `title` 会随状态切换为 `labels.copy`、`labels.copied` 或 `labels.copyFailed`（默认「复制」「已复制」「复制失败」），保证图标按钮有可读名称。
+- 状态变化还会写入按钮外的 `aria-live="polite"` 视觉隐藏区域，读屏可获知复制结果；`showCopiedLabel` 的可见短文案与图标均为辅助展示，图标设置 `aria-hidden="true"`。
+- 展示文本是普通 `span`；`truncate` 时的完整文本通过 `title` 提供（悬停可见，非键盘可聚焦元素，不会成为可访问名称）。
+- 按钮有 `focus-visible` 焦点环；禁用时设置原生 `disabled` 与 `opacity`，不会响应点击。
+- 请为 `CopyableText` 提供有意义的 `children` 或 `copyText`，避免只靠图标表达复制内容。
