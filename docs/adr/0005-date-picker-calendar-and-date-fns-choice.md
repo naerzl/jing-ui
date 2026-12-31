@@ -11,3 +11,7 @@
 
 - `date-picker` 分发项使用原生 `Date` / `{ from?: Date; to?: Date }` 作为值类型，与 `react-day-picker` 零转换对接。
 - `TimeText` 保持 `dayjs` 依赖不变，两者互不耦合。
+
+## 后续
+
+`DateTimePicker`（时分秒）的后续定案见 `docs/adr/0011-v0-7-deferred-items.md`：沿用官方 `calendar` + `date-fns`、不新增日期库，作为 `v0.8.0` 候选独立分发项 `date-time-picker`。
