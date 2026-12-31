@@ -15,7 +15,7 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/file-upload
 pnpm dlx shadcn@latest add naerzl/jing-ui/ai-chat
 ```
 
-也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.6.0`。分发项依赖也固定到同一标签，CLI 会一并安装。标注为「覆写原语」的 `input`、`textarea`、`select`、`table` 会覆盖宿主项目中的同名组件；先检查宿主项目已有的定制。
+也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.7.0`。分发项依赖也固定到同一标签，CLI 会一并安装。标注为「覆写原语」的 `input`、`textarea`、`select`、`table` 会覆盖宿主项目中的同名组件；先检查宿主项目已有的定制。
 
 ## 本地运行
 

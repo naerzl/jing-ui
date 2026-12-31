@@ -74,6 +74,33 @@ const DOC_RULES = [
       },
     ],
   },
+  {
+    file: 'docs-site/content/docs/components/pagination.mdx',
+    rules: [
+      {
+        label: '自有依赖版本标签',
+        pattern: /(?:naerzl\/jing-ui\/select#v)(\d+\.\d+\.\d+)/,
+      },
+    ],
+  },
+  {
+    file: 'docs-site/content/docs/components/data-table.mdx',
+    rules: [
+      {
+        label: '自有依赖锁定标签',
+        pattern: /(?:均锁定\s*`#v)(\d+\.\d+\.\d+)(?:`\s*，其中)/,
+      },
+    ],
+  },
+  {
+    file: 'docs-site/content/docs/components/input-count.mdx',
+    rules: [
+      {
+        label: '内部依赖锁定标签',
+        pattern: /(?:以\s*`#v)(\d+\.\d+\.\d+)(?:`\s*锁定引用本项)/,
+      },
+    ],
+  },
 ]
 
 // 版本日志的历史小节不能被自动改写，只校验最新小节是否与 package.json 对齐。
