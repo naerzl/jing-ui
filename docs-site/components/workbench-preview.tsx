@@ -105,6 +105,10 @@ export function WorkbenchPreview({ demoUrl }: { demoUrl: string }) {
             <span />
           </span>
           <code>workbench/orders.tsx</code>
+          <span className="workbench-live" data-ready={ready}>
+            <span className="preview-status-dot" data-ready={ready} />
+            {ready ? '实时' : failed ? '离线' : '连接中'}
+          </span>
         </div>
         <div className="preview-tools">
           <label className="preview-width">
