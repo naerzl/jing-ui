@@ -1,0 +1,13 @@
+.jing-metric-trend {
+  --metric-trend-color: var(--neutral, hsl(225 10% 43%));
+  color: var(--metric-trend-color);
+  background: color-mix(in srgb, var(--metric-trend-color) 12%, transparent);
+}
+
+.jing-metric-trend[data-tone="positive"] {
+  --metric-trend-color: var(--success, hsl(150 62% 30%));
+}
+
+.jing-metric-trend[data-tone="negative"] {
+  --metric-trend-color: var(--destructive, hsl(0 68% 48%));
+}

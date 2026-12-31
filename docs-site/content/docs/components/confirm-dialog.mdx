@@ -1,0 +1,61 @@
+---
+title: Confirm Dialog
+description: 受控确认对话框，支持危险操作样式、自定义图标与异步确认加载态。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/confirm-dialog
+```
+
+组件基于官方 `alert-dialog` 原语封装，安装时会一并拉取 `alert-dialog`、`button`、`utils` 及 `lucide-react` 依赖。
+
+## 使用方法
+
+```tsx
+import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+
+const [open, setOpen] = useState(false)
+
+<ConfirmDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="删除所选 3 条记录？"
+  description="删除后记录将无法恢复，请确认是否继续。"
+  tone="danger"
+  labels={{ confirm: '确认删除' }}
+  onConfirm={async () => {
+    await deleteRecords()
+  }}
+/>
+```
+
+## 属性
+
+| Prop             | 类型                                      | 默认      | 说明                                                               |
+| ---------------- | ----------------------------------------- | --------- | ------------------------------------------------------------------ |
+| `open`           | `boolean`                                 | 必填      | 受控打开状态                                                       |
+| `onOpenChange`   | `(open: boolean) => void`                 | 必填      | 打开状态变化回调；确认成功、取消与关闭时触发                       |
+| `title`          | `ReactNode`                               | 必填      | 对话框标题                                                         |
+| `description`    | `ReactNode`                               | 未设置    | 操作后果说明；未提供时使用仅读屏可见的兜底说明                     |
+| `children`       | `ReactNode`                               | 未设置    | 附加内容插槽，如原因输入框或影响范围列表                           |
+| `labels`         | `{ confirm?: string; cancel?: string; loading?: string }` | 见下方说明 | 覆写确认、取消与加载态文案                       |
+| `tone`           | `'default' \| 'danger'`                   | `'default'` | 危险操作样式：确认按钮使用破坏色，图标底色同步变化               |
+| `icon`           | `ReactNode`                               | 未设置    | 标题前的图标插槽，如 `AlertTriangle`                               |
+| `loading`        | `boolean`                                 | `false`   | 外部受控加载态；与内部 Promise 加载态合并                          |
+| `confirmDisabled`| `boolean`                                 | `false`   | 单独禁用确认按钮                                                   |
+| `onConfirm`      | `() => void \| Promise<unknown>`          | 未设置    | 点击确认回调；返回 Promise 时自动展示加载态并在 resolve 后关闭     |
+| `onCancel`       | `() => void`                              | 未设置    | 点击取消按钮时触发                                                 |
+| `className`      | `string`                                  | 未设置    | 对话框内容类名                                                     |
+
+`labels` 默认值为 `{ confirm: '确认', cancel: '取消', loading: '处理中' }`。
+
+## 交互说明
+
+- `onConfirm` 返回同步值时，调用后立即通过 `onOpenChange(false)` 请求关闭；返回 Promise 时，确认按钮进入加载态并禁用取消按钮，同时设置 `aria-busy`。
+- Promise resolve 后自动调用 `onOpenChange(false)`；reject 时保持对话框打开并结束加载态，错误提示由调用方负责（如配合 Toast 或表单内错误文案）。
+- 加载期间会拦截取消、`Esc` 与遮罩关闭，避免重复提交；如需完全由外部控制，可传入 `loading` 与 `confirmDisabled`。
+- 未传 `description` 时会渲染读屏可见的默认说明，避免 `alertdialog` 缺少描述信息。
+- 组件使用官方 `alert-dialog` 原语，自带 `role="alertdialog"`、焦点陷阱与背景滚动锁定；它是受控的可组合组件，不提供全局命令式弹窗或 Toast 挂载。

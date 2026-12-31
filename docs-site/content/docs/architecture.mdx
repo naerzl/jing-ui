@@ -33,14 +33,14 @@ description: 分发方式、组件与样式基线、依赖规则和发布流程�
 ## 依赖规则
 
 1. 没有本项目扩展的基础原语优先由官方 shadcn CLI 安装，`registryDependencies` 使用其裸名称，例如 `button`。
-2. 分发项之间若有依赖，使用完整 GitHub 地址并锁定发布标签，如 `naerzl/jing-ui/table#v0.4.0`。裸名称会解析到官方组件；顶层安装标签不会自动传给依赖。
+2. 分发项之间若有依赖，使用完整 GitHub 地址并锁定发布标签，如 `naerzl/jing-ui/table#v0.5.0`。裸名称会解析到官方组件；顶层安装标签不会自动传给依赖。
 3. npm 包写入 `dependencies`；每个组件仅声明自身实际需要的包。
 4. 公开组件不得 import `src/demo`、`src/theme` 或原项目的 `api`、`router`、`store`。业务组件放在 `src/registry/business`，依赖的自有 UI 项用相对路径引用，安装目标对应 `@components/business` 与 `@ui`。
 5. 组件文件名和 registry item 名称保持 kebab-case。
 
 ## 主题契约
 
-公开组件以 `background`、`foreground`、`primary`、`accent`、`muted`、`border`、`ring` 等 shadcn 语义令牌绘制；状态标签和结果卡片额外读取 `--success`、`--warning`、`--info`，并提供默认值。演示站在 `data-accent` 上切换 4 套主色，在 `.dark` 上切换明暗模式。详见 [主题与颜色](/docs/theming)。
+公开组件以 `background`、`foreground`、`primary`、`accent`、`muted`、`border`、`ring` 等 shadcn 语义令牌绘制；状态标签、结果卡片、时间线与指标卡额外读取 `--success`、`--warning`、`--info`、`--neutral` 与 `--destructive`，并提供默认值。演示站在 `data-accent` 上切换 4 套主色，在 `.dark` 上切换明暗模式。详见 [主题与颜色](/docs/theming)。
 
 ## 发布流程
 
@@ -51,6 +51,7 @@ description: 分发方式、组件与样式基线、依赖规则和发布流程�
 
 ## 后续迭代
 
-- **下一批（`v0.5.0`）**：评估 `image-viewer`、可注入反馈适配器（Modal/Toast）及更多 DataTable 固定列/排序交互场景。
+- **`v0.5.0` 已落地**：新增 6 个**通用组件**（`tag-input`、`number-input`、`timeline`、`image-viewer`、`metric-card`、`confirm-dialog`），其中 `image-viewer` 组合官方 `dialog`、`confirm-dialog` 组合官方 `alert-dialog`，新组件之间互不依赖（参见 `docs/adr/0007-base-component-expansion-v0-5.md`）。
+- **后续（`v0.6.0`）**：评估全局命令式 Toast 适配器、更多 `DataTable` 固定列与排序交互场景，以及大数据量虚拟滚动方案。
 - **多版本适配**：主分支已单轨升级至 React 18 / Tailwind 4 基线并采用完整 CSS 颜色语义令牌契约（参见 `docs/adr/0006-source-registry-react18-tw4-and-css-color-tokens.md`）；旧版 Tailwind 3 宿主项目可通过 `#v0.3.0` 发布标签长期锁定。
 - **扩展分发**：只有在需要私有鉴权、统计或命名空间时，再添加独立 HTTP registry；GitHub 源码 registry 已覆盖当前需求。

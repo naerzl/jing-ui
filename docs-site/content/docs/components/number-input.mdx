@@ -1,0 +1,58 @@
+---
+title: Number Input
+description: 带步进按钮、范围约束、小数精度与键盘调整的数字输入。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/number-input
+```
+
+## 使用方法
+
+```tsx
+import { useState } from 'react'
+import { NumberInput } from '@/components/ui/number-input'
+
+const [threshold, setThreshold] = useState<number | null>(12)
+
+<NumberInput
+  aria-label="告警阈值"
+  value={threshold}
+  onChange={setThreshold}
+  min={0}
+  max={100}
+  step={5}
+  placeholder="输入阈值"
+/>
+```
+
+## 属性
+
+| Prop           | 类型                                | 默认       | 说明                                                         |
+| -------------- | ----------------------------------- | ---------- | ------------------------------------------------------------ |
+| `value`        | `number \| null`                    | 未设置     | 受控数值；`null` 表示空值，未传时组件自管理                  |
+| `defaultValue` | `number \| null`                    | `null`     | 非受控初始值                                                 |
+| `onChange`     | `(value: number \| null) => void`   | 未设置     | 数值变化时触发；清空输入时返回 `null`                        |
+| `min` / `max`  | `number`                            | 未设置     | 最小值与最大值，输入和步进都会收敛到范围内                   |
+| `step`         | `number`                            | `1`        | 步进按钮与方向键的增减量                                     |
+| `precision`    | `number`                            | 未设置     | 小数位数，同时影响输入舍入与展示格式；未设置时保留输入精度   |
+| `placeholder`  | `string`                            | 未设置     | 输入框占位文案                                               |
+| `disabled`     | `boolean`                           | `false`    | 禁用输入与步进按钮                                           |
+| `readOnly`     | `boolean`                           | `false`    | 只读；仍可聚焦复制但不能修改                                 |
+| `controls`     | `boolean`                           | `true`     | 是否显示减号/加号步进按钮                                    |
+| `labels`       | `{ increase?: string; decrease?: string }` | 见下方说明 | 覆写步进按钮无障碍标签                                 |
+| `className`    | `string`                            | 未设置     | 外层容器类名                                                 |
+| `id`           | `string`                            | 未设置     | 输入框 ID                                                    |
+| `aria-label`   | `string`                            | 未设置     | 输入框无障碍名称                                             |
+
+`labels` 默认值为 `{ increase: '增加', decrease: '减少' }`。
+
+## 交互说明
+
+- 输入框使用 `role="spinbutton"` 与 `aria-valuemin`、`aria-valuemax`、`aria-valuenow`，步进按钮与键盘均可操作。
+- 按 `ArrowUp` / `ArrowDown` 按 `step` 增减；按 `Enter` 或失焦提交当前输入并格式化展示。
+- 输入过程中的数值会立即按 `min` / `max` 收敛并按 `precision` 舍入；无法解析的文本在失焦后恢复为上一个有效值。
+- 未填写时以 `0` 为基准加减并按范围收敛。`step` 为小数时会自动推断所需小数位，避免浮点误差（如 `0.2 + 0.1` 显示为 `0.3`）。
+- 到达 `min` 或 `max` 时对应步进按钮禁用；`readOnly` 时禁用全部步进操作。

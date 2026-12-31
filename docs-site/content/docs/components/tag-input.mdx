@@ -1,0 +1,59 @@
+---
+title: Tag Input
+description: 自由输入标签，支持回车或逗号添加、去重、数量与长度限制以及键盘删除。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/tag-input
+```
+
+安装仅依赖 `utils` 与 `lucide-react`，不会覆盖宿主项目的官方输入框原语。
+
+## 使用方法
+
+```tsx
+import { useState } from 'react'
+import { TagInput } from '@/components/ui/tag-input'
+
+const [tags, setTags] = useState(['React', 'TypeScript'])
+
+<TagInput
+  aria-label="技术栈"
+  value={tags}
+  onChange={setTags}
+  maxTags={6}
+  maxTagLength={16}
+  placeholder="输入后按回车或逗号添加"
+/>
+```
+
+## 属性
+
+| Prop             | 类型                                  | 默认                     | 说明                                                         |
+| ---------------- | ------------------------------------- | ------------------------ | ------------------------------------------------------------ |
+| `value`          | `readonly string[]`                   | 未设置                   | 受控标签列表；设置后由父组件驱动                             |
+| `defaultValue`   | `readonly string[]`                   | `[]`                     | 非受控初始标签                                               |
+| `onChange`       | `(value: string[]) => void`           | 未设置                   | 添加或删除标签时触发                                         |
+| `placeholder`    | `string`                              | `'输入后按回车添加'`     | 输入框占位文案                                               |
+| `disabled`       | `boolean`                             | `false`                  | 禁用输入与删除                                               |
+| `maxTags`        | `number`                              | 未设置                   | 最大标签数；达到后输入框禁用                                 |
+| `maxTagLength`   | `number`                              | 未设置                   | 单个标签最大长度，超出部分会被截断                           |
+| `allowDuplicates`| `boolean`                             | `false`                  | 是否允许重复标签                                             |
+| `addOnBlur`      | `boolean`                             | `true`                   | 焦点离开组件时是否提交尚未确认的输入                         |
+| `labels`         | `{ remove?: string; limitReached?: string }` | 见下方说明         | 覆写删除按钮无障碍标签与达到上限后的占位文案                 |
+| `className`      | `string`                              | 未设置                   | 外层容器类名                                                 |
+| `inputClassName` | `string`                              | 未设置                   | 内部输入框类名                                               |
+| `id`             | `string`                              | 未设置                   | 输入框 ID，便于与外部 `<label>` 关联                         |
+| `aria-label`     | `string`                              | 未设置                   | 输入框无障碍名称                                             |
+
+`labels` 默认值为 `{ remove: '移除', limitReached: '已达标签上限' }`，删除按钮的完整无障碍标签为「移除 + 标签内容」。
+
+## 交互说明
+
+- 按 `Enter`、输入英文逗号 `,` 或中文逗号 `，` 添加标签；粘贴多个以逗号分隔的值会一次提交。
+- 标签内容会去除首尾空白，默认去重；超过 `maxTagLength` 的内容会被截断。
+- 输入框为空时按 `Backspace` 删除最后一个标签；也可以点击标签上的删除按钮。
+- 达到 `maxTags` 后输入框禁用并显示 `labels.limitReached`，删除标签后恢复输入。
+- 未传 `value` 时组件自行维护状态；传入 `value` 后需要配合 `onChange` 更新。

@@ -1,9 +1,18 @@
-import { RotateCcw } from 'lucide-react'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  RotateCcw,
+  ShieldCheck,
+  TrendingDown,
+  Wallet,
+} from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { type ColumnDef, DataTable } from '@/registry/business/data-table'
 import { FilterBar, FilterBarItem } from '@/registry/business/filter-bar'
 import { PageHeader } from '@/registry/business/page-header'
+import { ConfirmDialog } from '@/registry/ui/confirm-dialog'
 import { CopyableText } from '@/registry/ui/copyable-text'
 import { CountedInput } from '@/registry/ui/counted-input'
 import { CountedTextarea } from '@/registry/ui/counted-textarea'
@@ -15,10 +24,13 @@ import {
 } from '@/registry/ui/date-picker'
 import { DescList } from '@/registry/ui/desc-list'
 import { EmptyState } from '@/registry/ui/empty-state'
+import { ImageViewer } from '@/registry/ui/image-viewer'
 import { Input } from '@/registry/ui/input'
 import { InputCount } from '@/registry/ui/input-count'
+import { MetricCard } from '@/registry/ui/metric-card'
 import { MoneyText } from '@/registry/ui/money-text'
 import { MultiSelect } from '@/registry/ui/multi-select'
+import { NumberInput } from '@/registry/ui/number-input'
 import { Pagination } from '@/registry/ui/pagination'
 import { ResultCard, type ResultVariant } from '@/registry/ui/result-card'
 import {
@@ -39,8 +51,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/registry/ui/table'
+import { TagInput } from '@/registry/ui/tag-input'
 import { Textarea } from '@/registry/ui/textarea'
 import { TimeText } from '@/registry/ui/time-text'
+import { Timeline } from '@/registry/ui/timeline'
 import { type ComponentId, LIBRARY_VERSION } from './component-catalog'
 
 function ExampleField({
@@ -574,6 +588,204 @@ function DatePickerExample() {
   )
 }
 
+function TagInputExample() {
+  const [tags, setTags] = useState<string[]>(['React', 'TypeScript'])
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <ExampleField label="技术栈" htmlFor="example-tag-input">
+        <TagInput
+          id="example-tag-input"
+          value={tags}
+          onChange={setTags}
+          maxTags={6}
+          maxTagLength={16}
+          placeholder="输入后按回车或逗号添加"
+        />
+      </ExampleField>
+      <p className="text-xs text-muted-foreground">
+        已添加 {tags.length} / 6 个标签；点击标签右侧按钮或按退格键移除。
+      </p>
+    </div>
+  )
+}
+
+function NumberInputExample() {
+  const [threshold, setThreshold] = useState<number | null>(20)
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      <ExampleField label="告警阈值" htmlFor="example-number-input">
+        <NumberInput
+          id="example-number-input"
+          value={threshold}
+          onChange={setThreshold}
+          min={0}
+          max={100}
+          step={5}
+          placeholder="输入阈值"
+        />
+      </ExampleField>
+      <p className="text-xs text-muted-foreground">
+        当前值：{threshold ?? '未填写'}；范围 0–100，步长 5，支持方向键调整。
+      </p>
+    </div>
+  )
+}
+
+function TimelineExample() {
+  return (
+    <div className="w-full max-w-lg">
+      <Timeline
+        items={[
+          {
+            key: 'submit',
+            title: '提交报销申请',
+            description: '张三提交了差旅报销，金额 ¥2,680.00。',
+            time: '09:30',
+            tone: 'primary',
+            icon: <FileText />,
+          },
+          {
+            key: 'review',
+            title: '财务复核',
+            description: '等待财务补充发票信息。',
+            time: '10:15',
+            tone: 'warning',
+          },
+          {
+            key: 'approve',
+            title: '审批通过',
+            description: '王敏批准了本次报销申请。',
+            time: '11:02',
+            tone: 'success',
+            icon: <ShieldCheck />,
+          },
+          {
+            key: 'paid',
+            title: '完成打款',
+            description: '款项将在 1 个工作日内到账。',
+            time: '待处理',
+            tone: 'default',
+            icon: <CheckCircle2 />,
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+function makeGalleryImage(from: string, to: string, accent: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="640" height="640" fill="url(#bg)"/><circle cx="500" cy="130" r="150" fill="${accent}" fill-opacity="0.3"/><circle cx="120" cy="540" r="120" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="230" width="300" height="180" rx="32" fill="#ffffff" fill-opacity="0.16"/><circle cx="320" cy="320" r="56" fill="#ffffff" fill-opacity="0.22"/></svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+const GALLERY_IMAGES = [
+  {
+    src: makeGalleryImage('#1e3a8a', '#3b82f6', '#93c5fd'),
+    alt: '产品正面',
+    title: '产品正面',
+  },
+  {
+    src: makeGalleryImage('#7c2d12', '#ea580c', '#fdba74'),
+    alt: '细节特写',
+    title: '细节特写',
+  },
+  {
+    src: makeGalleryImage('#14532d', '#16a34a', '#86efac'),
+    alt: '包装清单',
+    title: '包装清单',
+  },
+  {
+    src: makeGalleryImage('#4c1d95', '#7c3aed', '#c4b5fd'),
+    alt: '场景展示',
+    title: '场景展示',
+  },
+]
+
+function ImageViewerExample() {
+  return (
+    <div className="grid w-full max-w-lg gap-3">
+      <ImageViewer columns={4} images={GALLERY_IMAGES} />
+      <p className="text-xs text-muted-foreground">
+        点击缩略图打开查看器；支持缩放、旋转、重置视图以及方向键切换。
+      </p>
+    </div>
+  )
+}
+
+function MetricCardExample() {
+  const [loading, setLoading] = useState(false)
+  return (
+    <div className="grid w-full max-w-2xl gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <MetricCard
+          title="月度营收"
+          prefix="¥"
+          value="268,400"
+          description="已扣除退款金额"
+          icon={<Wallet />}
+          trend={{ value: '12.5%', direction: 'up', label: '较上月' }}
+          loading={loading}
+          footer="数据更新于 10:30"
+        />
+        <MetricCard
+          title="订单退款率"
+          value="1.8%"
+          icon={<TrendingDown />}
+          trend={{
+            value: '0.6%',
+            direction: 'down',
+            tone: 'positive',
+            label: '较上周',
+          }}
+          description="低于 3% 的目标阈值。"
+        />
+      </div>
+      <div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setLoading(!loading)}
+        >
+          {loading ? '显示数据' : '切换加载态'}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function ConfirmDialogExample() {
+  const [open, setOpen] = useState(false)
+  const [deleted, setDeleted] = useState(false)
+  return (
+    <div className="grid w-full max-w-md justify-items-start gap-4">
+      <p className="text-sm text-muted-foreground">
+        {deleted
+          ? '已确认删除，操作回调在加载态结束后关闭对话框。'
+          : '危险操作先确认，异步提交期间展示加载态并锁定按钮。'}
+      </p>
+      <Button
+        variant={deleted ? 'outline' : 'destructive'}
+        onClick={() => setOpen(true)}
+      >
+        {deleted ? '再次演示' : '删除所选记录'}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="删除所选 3 条记录？"
+        description="删除后记录将无法恢复，请确认是否继续。"
+        tone="danger"
+        icon={<AlertTriangle />}
+        labels={{ confirm: '确认删除' }}
+        onConfirm={async () => {
+          await new Promise((resolve) => setTimeout(resolve, 800))
+          setDeleted(true)
+        }}
+      />
+    </div>
+  )
+}
+
 function CopyableTextExample() {
   const [lastCopied, setLastCopied] = useState('')
   return (
@@ -737,6 +949,8 @@ const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   select: SelectExample,
   'multi-select': MultiSelectExample,
   'date-picker': DatePickerExample,
+  'tag-input': TagInputExample,
+  'number-input': NumberInputExample,
   'counted-input': CountedInputExample,
   'counted-textarea': CountedTextareaExample,
   'input-count': InputCountExample,
@@ -745,11 +959,15 @@ const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   'copyable-text': CopyableTextExample,
   'money-text': MoneyTextExample,
   'time-text': TimeTextExample,
+  timeline: TimelineExample,
+  'image-viewer': ImageViewerExample,
+  'metric-card': MetricCardExample,
   steps: StepsExample,
   pagination: PaginationExample,
   'status-tag': StatusTagExample,
   'empty-state': EmptyStateExample,
   'result-card': ResultCardExample,
+  'confirm-dialog': ConfirmDialogExample,
   'page-header': PageHeaderExample,
   'filter-bar': FilterBarExample,
   'data-table': DataTableExample,

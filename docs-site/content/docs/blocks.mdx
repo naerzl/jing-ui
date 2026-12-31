@@ -3,7 +3,7 @@ title: 页面组合实践
 description: 用 Jing UI 的业务块与通用组件快速拼装标准列表页、详情页与操作结果页。
 ---
 
-Jing UI 的核心设计目标是支撑中文 B 端中后台最常见的三类页面闭环。下方代码均直接基于仓库公开分发项，无路由、权限或 API 请求耦合。
+Jing UI 的核心设计目标是支撑中文 B 端中后台最常见的四类页面闭环：标准列表页、详情页、操作结果页与指标概览。下方代码均直接基于仓库公开分发项，无路由、权限或 API 请求耦合。
 
 ## 1. 标准列表页
 
@@ -227,6 +227,66 @@ export function FeedbackExamples() {
         title="提交成功"
         description="审批单已进入财务复核队列，预计 1 个工作日内完成。"
       />
+    </div>
+  )
+}
+```
+
+## 4. 指标概览与变更记录
+
+组合：`MetricCard` + `Timeline` + `ConfirmDialog`。
+
+```tsx
+import { AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { MetricCard } from '@/components/ui/metric-card'
+import { Timeline } from '@/components/ui/timeline'
+
+export function OperationsOverview() {
+  const [open, setOpen] = useState(false)
+  const [archived, setArchived] = useState(false)
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <MetricCard
+          title="月度营收"
+          prefix="¥"
+          value="268,400"
+          trend={{ value: '12.5%', direction: 'up', label: '较上月' }}
+        />
+        <MetricCard
+          title="待处理工单"
+          value="18"
+          trend={{ value: '6', direction: 'down', tone: 'positive', label: '较昨日' }}
+        />
+      </div>
+      <Timeline
+        aria-label="最近变更"
+        items={[
+          { title: '导出月度账单', time: '10:20', tone: 'primary' },
+          { title: '财务复核通过', time: '11:05', tone: 'success' },
+        ]}
+      />
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        归档当前记录
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="归档当前记录？"
+        description="归档后可在回收站中恢复。"
+        icon={<AlertTriangle />}
+        onConfirm={async () => {
+          await archiveRecords()
+          setArchived(true)
+        }}
+      />
+      {archived ? (
+        <p className="text-xs text-muted-foreground">记录已归档。</p>
+      ) : null}
     </div>
   )
 }

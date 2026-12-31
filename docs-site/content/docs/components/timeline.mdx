@@ -1,0 +1,55 @@
+---
+title: Timeline
+description: 按时间顺序展示操作、审批与状态流转记录的纵向时间线。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/timeline
+```
+
+安装时会同时带入 `timeline.css`，用于按语义令牌渲染节点状态色。
+
+## 使用方法
+
+```tsx
+import { Timeline } from '@/components/ui/timeline'
+
+<Timeline
+  aria-label="审批记录"
+  items={[
+    {
+      title: '提交申请',
+      description: '张三提交了差旅报销',
+      time: '09:30',
+      tone: 'primary',
+    },
+    { title: '财务复核', time: '10:15', tone: 'warning' },
+    { title: '审批通过', time: '11:02', tone: 'success' },
+  ]}
+/>
+```
+
+## 属性
+
+### `Timeline`
+
+| Prop         | 类型                   | 默认     | 说明                         |
+| ------------ | ---------------------- | -------- | ---------------------------- |
+| `items`      | `readonly TimelineItem[]` | 必填  | 时间线条目列表               |
+| `aria-label` | `string`               | `'时间线'` | 有序列表的无障碍名称       |
+| `className`  | `string`               | 未设置   | 有序列表 `<ol>` 的类名       |
+
+### `TimelineItem`
+
+| 字段          | 类型                                                                                  | 默认        | 说明                             |
+| ------------- | ------------------------------------------------------------------------------------- | ----------- | -------------------------------- |
+| `key`         | `string`                                                                              | 数组索引    | 稳定 React key                   |
+| `title`       | `ReactNode`                                                                           | 必填        | 节点标题                         |
+| `description` | `ReactNode`                                                                           | 未设置      | 节点补充说明                     |
+| `time`        | `ReactNode`                                                                           | 未设置      | 右侧时间或状态文案，使用等宽数字 |
+| `icon`        | `ReactNode`                                                                           | 状态圆点    | 自定义节点图标，建议使用 `size-3` 的 Lucide 图标 |
+| `tone`        | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'`               | `'default'` | 节点语义色调                     |
+
+节点通过 `timeline.css` 读取宿主项目的 `--primary`、`--success`、`--warning`、`--destructive`、`--info` 与 `--neutral` 令牌，未定义时使用内置回退色。时间线内部使用有序列表 `<ol>`，`items` 为空时返回 `null`。
