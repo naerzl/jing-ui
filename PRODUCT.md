@@ -23,7 +23,7 @@ Jing UI 是一个可直接从 GitHub 安装的个人 shadcn 组件源码仓库�
 - 宿主项目先执行 `shadcn init` 并配置 Tailwind CSS 4 与 `components.json`，再通过 `pnpm dlx shadcn@latest add` 等命令安装分发项。
 - 根目录 `registry.json` 是分发清单；`src/demo/component-catalog.ts` 是文档站与演示站共享的组件元数据来源。
 - 组件源码位于 `src/registry/ui/` 与 `src/registry/business/`；演示站使用 Vite + React 18，文档站 `docs-site/` 使用 Next.js 16 + Fumadocs 独立依赖，并静态导出到 GitHub Pages。
-- 当前版本为 `v0.6.0`，registry 中有 31 个分发项：28 个公开展示项（4 个覆写原语、20 个通用组件、4 个业务块），另有 1 个内部辅助项和 2 个过渡期废弃项。
+- 当前版本为 `v0.7.0`，registry 中有 31 个分发项：28 个公开展示项（4 个覆写原语、20 个通用组件、4 个业务块），另有 1 个内部辅助项和 2 个过渡期废弃项。
 
 ## Capabilities and Constraints
 
