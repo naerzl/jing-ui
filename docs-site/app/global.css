@@ -2360,19 +2360,27 @@ html > body[data-scroll-locked] {
   z-index: 1;
 }
 .bento-tile:nth-child(1) {
-  grid-column: span 5;
+  grid-column: span 4;
   grid-row: span 2;
 }
 .bento-tile:nth-child(2) {
-  grid-column: span 4;
+  grid-column: span 3;
 }
 .bento-tile:nth-child(3) {
-  grid-column: span 3;
+  grid-column: span 2;
+  padding-inline: 20px;
+}
+.bento-tile:nth-child(3) .bento-tile-head h3 {
+  font-size: 17px;
+  white-space: nowrap;
 }
 .bento-tile:nth-child(4) {
   grid-column: span 3;
 }
 .bento-tile:nth-child(5) {
+  grid-column: span 4;
+}
+.bento-tile:nth-child(6) {
   grid-column: span 4;
 }
 .bento-tile-head {

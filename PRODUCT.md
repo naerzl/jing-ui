@@ -23,11 +23,11 @@ Jing UI 是一个可直接从 GitHub 安装的个人 shadcn 组件源码仓库�
 - 宿主项目先执行 `shadcn init` 并配置 Tailwind CSS 4 与 `components.json`，再通过 `pnpm dlx shadcn@latest add` 等命令安装分发项。
 - 根目录 `registry.json` 是分发清单；`src/demo/component-catalog.ts` 是文档站与演示站共享的组件元数据来源。
 - 组件源码位于 `src/registry/ui/` 与 `src/registry/business/`；演示站使用 Vite + React 18，文档站 `docs-site/` 使用 Next.js 16 + Fumadocs 独立依赖，并静态导出到 GitHub Pages。
-- 当前版本为 `v0.5.0`，registry 中有 27 个分发项：24 个公开展示项（4 个覆写原语、17 个通用组件、3 个业务块），另有 1 个内部辅助项和 2 个过渡期废弃项。
+- 当前版本为 `v0.6.0`，registry 中有 31 个分发项：28 个公开展示项（4 个覆写原语、20 个通用组件、4 个业务块），另有 1 个内部辅助项和 2 个过渡期废弃项。
 
 ## Capabilities and Constraints
 
-- 公开组件覆盖表单输入、数据展示、导航流程、状态反馈与业务块五类场景。
+- 公开组件覆盖表单输入、数据展示、导航流程、状态反馈、业务块与高级交互六类场景；上传、AI 流式对话与全局快捷键由宿主通过受控回调接入，组件不内置请求、模型 SDK 或全局键盘监听。
 - 分发组件只引用通用 shadcn 语义令牌，不依赖原业务项目的 API、路由、权限或专有状态。
 - 支持浅色、深色、跟随系统，以及钴蓝、橘红、森林绿、紫罗兰四套主色。
 - 技术基线为 React 18、TypeScript、Tailwind CSS 4、Radix 版 shadcn 原语与 Vite；文档站单独使用 React 19 / Next.js 16 / Fumadocs 16。

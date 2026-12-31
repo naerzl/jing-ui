@@ -39,6 +39,10 @@ const ITEMS_TO_INSTALL = [
   'multi-select',
   'status-tag',
   'result-card',
+  'file-upload',
+  'bubble-popover',
+  'command-palette',
+  'ai-chat',
 ]
 
 function run(cmd, args, cwd) {
@@ -257,12 +261,16 @@ export default defineConfig({
 
 function writeSmokeUsage(dir) {
   const code = `import { useState } from 'react'
+import { AIChat } from '@/components/business/ai-chat'
 import { DataTable, type ColumnDef } from '@/components/business/data-table'
 import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
 import { PageHeader } from '@/components/business/page-header'
+import { BubblePopover, BubblePopoverClose } from '@/components/ui/bubble-popover'
+import { CommandPalette } from '@/components/ui/command-palette'
 import { CopyableText } from '@/components/ui/copyable-text'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DatePicker, DateRangePicker, type DateRangeValue } from '@/components/ui/date-picker'
+import { FileUpload } from '@/components/ui/file-upload'
 import { ImageViewer } from '@/components/ui/image-viewer'
 import { Input } from '@/components/ui/input'
 import { MetricCard } from '@/components/ui/metric-card'
@@ -330,6 +338,38 @@ export function SmokeApp() {
       <ImageViewer images={[{ src: '/example.jpg', alt: '示例', title: '示例' }]} columns={2} />
       <MetricCard title="指标" value="123" trend={{ value: '5%', direction: 'up', label: '较上月' }} />
       <ConfirmDialog open={false} onOpenChange={() => {}} title="确认" description="确认操作" onConfirm={() => {}} />
+      <FileUpload
+        multiple
+        accept=".pdf,.png"
+        maxSize={1024 * 1024}
+        maxFiles={3}
+        upload={async (_file, { onProgress }) => {
+          onProgress(50)
+        }}
+        onFilesChange={() => {}}
+      />
+      <BubblePopover
+        trigger={<button type="button">提示</button>}
+        title="标题"
+        description="说明"
+        icon={<span />}
+        actions={
+          <BubblePopoverClose asChild>
+            <button type="button">关闭</button>
+          </BubblePopoverClose>
+        }
+      />
+      <CommandPalette
+        open={false}
+        onOpenChange={() => {}}
+        items={[{ id: 'a', label: '命令', group: '分组', onSelect: () => {} }]}
+        shortcut="⌘K"
+      />
+      <AIChat
+        messages={[{ id: '1', role: 'assistant', content: '你好', status: 'done' }]}
+        onSubmit={() => {}}
+        onRegenerate={() => {}}
+      />
       <DataTable columns={columns} data={[{ id: '1', name: 'Item' }]} rowKey="id" />
     </div>
   )
@@ -392,6 +432,14 @@ function assertBuiltHost(dir) {
   assert.ok(
     css.includes('.jing-metric-trend'),
     '编译产物应包含 .jing-metric-trend 样式规则',
+  )
+  assert.ok(
+    css.includes('.jing-upload-progress'),
+    '编译产物应包含 .jing-upload-progress 样式规则',
+  )
+  assert.ok(
+    css.includes('.jing-bubble-icon'),
+    '编译产物应包含 .jing-bubble-icon 样式规则',
   )
   assert.ok(css.includes('color-mix'), '编译产物应包含 color-mix 表达式')
   assert.ok(css.includes('oklch'), '编译产物应保留宿主项目的 oklch 语义令牌值')

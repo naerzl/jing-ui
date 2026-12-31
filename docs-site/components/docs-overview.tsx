@@ -37,6 +37,7 @@ const CATEGORY_DESC: Record<string, string> = {
   导航流程: '可访问步骤条与支持不确定总数的分页控制。',
   状态反馈: '语义状态标签、可组合空状态、结果反馈卡片与确认对话框。',
   业务块: '页头、组合式筛选栏与 Schema 驱动业务表格。',
+  高级交互: '文件上传队列、气泡弹窗、命令面板与支持流式输出的 AI 对话面板。',
 }
 
 const WORKBENCH_NOTES = [
@@ -198,8 +199,8 @@ export function DocsOverview() {
               <span className="hero-line">造一套顺手的组件。</span>
             </h1>
             <p className="hero-subtitle">
-              在官方 shadcn 原语之上，补齐高频输入、数据展示与列表 /
-              详情页组合块。安装即拥有源码，主题、文案与交互都能随项目继续生长。
+              在官方 shadcn 原语之上，补齐高频输入、数据展示、高级交互与页面
+              组合块。安装即拥有源码，主题、文案与交互都能随项目继续生长。
             </p>
             <div className="hero-cta-row">
               <Link href="/docs/installation/" className="hero-btn-primary">

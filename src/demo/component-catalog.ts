@@ -462,6 +462,100 @@ const [open, setOpen] = useState(false)
   pagination={{ page, pageSize, total, onChange: onPageChange }}
 />`,
   },
+  'file-upload': {
+    title: 'File Upload',
+    category: '高级交互',
+    tier: 'ui',
+    description:
+      '拖拽或点击上传文件，内置类型与大小校验、进度反馈、失败重试与单文件替换。',
+    height: 480,
+    code: `import { useState } from 'react'
+import { FileUpload } from '@/components/ui/file-upload'
+
+const [files, setFiles] = useState([])
+
+<FileUpload
+  multiple
+  accept=".pdf,.png,.jpg"
+  maxSize={10 * 1024 * 1024}
+  maxFiles={5}
+  upload={async (file, { onProgress, signal }) => {
+    await uploadFile(file, { onProgress, signal })
+  }}
+  onFilesChange={setFiles}
+/>`,
+  },
+  'bubble-popover': {
+    title: 'Bubble Popover',
+    category: '高级交互',
+    tier: 'ui',
+    description: '带指向箭头的气泡弹窗，适合引导说明、字段解释与轻量确认。',
+    height: 300,
+    code: `import { Lightbulb } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { BubblePopover } from '@/components/ui/bubble-popover'
+
+<BubblePopover
+  trigger={<Button variant="outline">查看计费说明</Button>}
+  title="计费口径"
+  description="按自然月结算，退款会冲减当月费用。"
+  tone="info"
+  icon={<Lightbulb />}
+  actions={<Button size="sm">知道了</Button>}
+/>`,
+  },
+  'command-palette': {
+    title: 'Command Palette',
+    category: '高级交互',
+    tier: 'ui',
+    description:
+      '支持分组、关键词搜索、禁用项与键盘导航的命令面板，可绑定 ⌘K 快捷唤起。',
+    height: 300,
+    code: `import { useState } from 'react'
+import { CommandPalette } from '@/components/ui/command-palette'
+
+const [open, setOpen] = useState(false)
+
+<>
+  <Button onClick={() => setOpen(true)}>打开命令面板</Button>
+  <CommandPalette
+    open={open}
+    onOpenChange={setOpen}
+    shortcut="⌘K"
+    items={[
+      { id: 'new-order', label: '新建订单', group: '订单', onSelect: createOrder },
+      { id: 'export', label: '导出账单', group: '订单', keywords: ['excel'], onSelect: exportBills },
+      { id: 'settings', label: '打开设置', group: '系统', onSelect: openSettings },
+    ]}
+  />
+</>`,
+  },
+  'ai-chat': {
+    title: 'AI Chat',
+    category: '高级交互',
+    tier: 'business',
+    description:
+      'AI 对话面板：消息流、思考与流式状态、快捷提问、复制重试与输入/停止控制。',
+    height: 640,
+    code: `import { useState } from 'react'
+import { AIChat, type AIChatMessage } from '@/components/business/ai-chat'
+
+const [messages, setMessages] = useState<AIChatMessage[]>([])
+const [loading, setLoading] = useState(false)
+
+<AIChat
+  className="h-[560px]"
+  messages={messages}
+  loading={loading}
+  suggestions={['总结本周工单', '查询订单状态', '分析退款原因']}
+  onSubmit={(text) => {
+    setLoading(true)
+    // 调用你的流式接口，持续追加 assistant 消息的 content 与 status
+  }}
+  onStop={() => setLoading(false)}
+  onRegenerate={(message) => regenerate(message)}
+/>`,
+  },
 } as const
 
 export type ComponentId = keyof typeof RAW_COMPONENT_CATALOG

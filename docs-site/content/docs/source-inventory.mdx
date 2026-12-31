@@ -30,21 +30,22 @@ description: 2026-11-05 的源码依赖与复用性判断，记录已迁入、�
 
 `toast` 是 Sonner 的项目适配；`modal` 是命令式弹窗适配。后续若要发布，应设计为可注入的通用适配器，避免把项目反馈文案和挂载约定带入公共组件。
 
-## 迭代状态（`v0.3.0` → `v0.5.0`）
+## 迭代状态（`v0.3.0` → `v0.6.0`）
 
 从 `v0.3.0` 起，来源项目盘点仅作为高频需求输入，公共组件 API 以 Jing UI 自身一致性优先（参见仓库 `docs/adr/0002-decouple-public-api-from-origin-project.md`）。
 
 - **已新增闭环组件（4 个）**：`copyable-text`、`date-picker`（含 `DateRangePicker`）、`page-header`、`filter-bar`。
 - **已收敛重叠与分层**：`input`、`textarea`、`select`、`table` 明确标注为「覆写官方原语」；`counted-input` / `counted-textarea` 标记为废弃项并移出公开目录（暂留直链与 `registry.json`）；`input-count` 降级为内部辅助项。
 - **`v0.5.0` 已新增通用基础组件（6 个）**：`tag-input`、`number-input`、`timeline`、`image-viewer`、`metric-card`、`confirm-dialog`。其中 `image-viewer` 组合官方 `dialog`，`confirm-dialog` 组合官方 `alert-dialog`；全局命令式 Toast 适配器仍留待后续评估。
+- **`v0.6.0` 已新增高级交互组件（4 个）**：通用组件 `file-upload`、`bubble-popover`、`command-palette`，以及业务块 `ai-chat`。上传与流式对话均以宿主回调驱动，命令面板不内置全局快捷键，继续避免耦合接口、路由与权限。
 
 ## 当前发布清单
 
-公开目录（24 个）：
+公开目录（28 个）：
 
 - **覆写原语**：`input`、`textarea`、`select`、`table`
-- **通用组件**：`multi-select`、`date-picker`、`tag-input`、`number-input`、`desc-list`、`copyable-text`、`money-text`、`time-text`、`timeline`、`image-viewer`、`metric-card`、`steps`、`pagination`、`status-tag`、`empty-state`、`result-card`、`confirm-dialog`
-- **业务块**：`page-header`、`filter-bar`、`data-table`
+- **通用组件**：`multi-select`、`date-picker`、`tag-input`、`number-input`、`desc-list`、`copyable-text`、`money-text`、`time-text`、`timeline`、`image-viewer`、`metric-card`、`steps`、`pagination`、`status-tag`、`empty-state`、`result-card`、`confirm-dialog`、`file-upload`、`bubble-popover`、`command-palette`
+- **业务块**：`page-header`、`filter-bar`、`data-table`、`ai-chat`
 
 非公开条目（3 个，保留 `registry.json` 兼容安装）：
 

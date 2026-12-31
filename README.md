@@ -11,9 +11,11 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/multi-select
 pnpm dlx shadcn@latest add naerzl/jing-ui/input
 pnpm dlx shadcn@latest add naerzl/jing-ui/data-table
 pnpm dlx shadcn@latest add naerzl/jing-ui/metric-card
+pnpm dlx shadcn@latest add naerzl/jing-ui/file-upload
+pnpm dlx shadcn@latest add naerzl/jing-ui/ai-chat
 ```
 
-也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.5.0`。分发项依赖也固定到同一标签，CLI 会一并安装。标注为「覆写原语」的 `input`、`textarea`、`select`、`table` 会覆盖宿主项目中的同名组件；先检查宿主项目已有的定制。
+也可以用发布标签锁定版本：`pnpm dlx shadcn@latest add naerzl/jing-ui/data-table#v0.6.0`。分发项依赖也固定到同一标签，CLI 会一并安装。标注为「覆写原语」的 `input`、`textarea`、`select`、`table` 会覆盖宿主项目中的同名组件；先检查宿主项目已有的定制。
 
 ## 本地运行
 
@@ -32,7 +34,7 @@ pnpm build:docs       # 文档站静态导出
 
 文档站使用独立依赖。两个开发服务同时运行时，文档页面会嵌入 Vite 提供的组件预览；预览与演示站共用示例。
 
-演示站：<https://naerzl.github.io/jing-ui/>，文档站：<https://naerzl.github.io/jing-ui/docs/>。文档由 [fumadocs](https://github.com/fuma-nama/fumadocs) 驱动，内容源是 `docs-site/content/docs` 下的 MDX。原项目盘点和迁移状态见 [来源项目组件盘点](https://naerzl.github.io/jing-ui/docs/source-inventory/)。当前 `registry.json` 包含 27 个分发项，其中公开目录展示 24 个（4 个覆写原语、17 个通用组件、3 个业务块），另有 1 个内部辅助项（`input-count`）和 2 个过渡期废弃项（`counted-input`、`counted-textarea`）。术语定义见 [GLOSSARY.md](./GLOSSARY.md)，架构决策见 `docs/adr/`。
+演示站：<https://naerzl.github.io/jing-ui/>，文档站：<https://naerzl.github.io/jing-ui/docs/>。文档由 [fumadocs](https://github.com/fuma-nama/fumadocs) 驱动，内容源是 `docs-site/content/docs` 下的 MDX。原项目盘点和迁移状态见 [来源项目组件盘点](https://naerzl.github.io/jing-ui/docs/source-inventory/)。当前 `registry.json` 包含 31 个分发项，其中公开目录展示 28 个（4 个覆写原语、20 个通用组件、4 个业务块），另有 1 个内部辅助项（`input-count`）和 2 个过渡期废弃项（`counted-input`、`counted-textarea`）。术语定义见 [GLOSSARY.md](./GLOSSARY.md)，架构决策见 `docs/adr/`。
 
 ## 架构
 

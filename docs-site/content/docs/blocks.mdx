@@ -3,7 +3,7 @@ title: 页面组合实践
 description: 用 Jing UI 的业务块与通用组件快速拼装标准列表页、详情页与操作结果页。
 ---
 
-Jing UI 的核心设计目标是支撑中文 B 端中后台最常见的四类页面闭环：标准列表页、详情页、操作结果页与指标概览。下方代码均直接基于仓库公开分发项，无路由、权限或 API 请求耦合。
+Jing UI 的核心设计目标是支撑中文 B 端中后台最常见的四类页面闭环：标准列表页、详情页、操作结果页与指标概览，以及 AI 助手、文件上传与命令面板等高级交互场景。下方代码均直接基于仓库公开分发项，无路由、权限或 API 请求耦合。
 
 ## 1. 标准列表页
 
@@ -291,3 +291,58 @@ export function OperationsOverview() {
   )
 }
 ```
+
+## 5. AI 助手与高级交互
+
+组合：`AIChat` + `BubblePopover` + `FileUpload` + `CommandPalette`。`AIChat` 通过 `messages` 与 `loading` 接收宿主数据流，`FileUpload` 通过 `upload` 回调接入上传实现，`CommandPalette` 只暴露受控 `open`，全局 `⌘K` 快捷键由宿主自行绑定。
+
+```tsx
+import { useState } from 'react'
+import { AIChat, type AIChatMessage } from '@/components/business/ai-chat'
+import { BubblePopover } from '@/components/ui/bubble-popover'
+import { Button } from '@/components/ui/button'
+import { FileUpload } from '@/components/ui/file-upload'
+
+export function AssistantWorkspace() {
+  const [messages, setMessages] = useState<AIChatMessage[]>([])
+  const [loading, setLoading] = useState(false)
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <AIChat
+        className="h-[600px]"
+        title="运维 Copilot"
+        messages={messages}
+        loading={loading}
+        headerActions={
+          <BubblePopover
+            trigger={
+              <Button variant="ghost" size="sm">
+                使用说明
+              </Button>
+            }
+            title="提问技巧"
+            description="描述订单号、时间范围与期望输出，回答会更准确。"
+          />
+        }
+        suggestions={['总结本周工单', '查询订单状态']}
+        onSubmit={async (text) => {
+          setLoading(true)
+          // 追加用户消息与 assistant 占位消息，再调用流式接口持续更新 content
+        }}
+        onStop={() => setLoading(false)}
+      />
+      <FileUpload
+        multiple
+        accept=".pdf,.docx,.md"
+        maxSize={10 * 1024 * 1024}
+        onFilesChange={(files) => {
+          // 将已选知识库附件随下一次提问一起提交
+        }}
+      />
+    </div>
+  )
+}
+```
+
+需要命令面板时，可在页面根节点挂载 `<CommandPalette open={open} onOpenChange={setOpen} items={items} />`，并在 `useEffect` 中监听 `⌘K` / `Ctrl+K` 切换 `open`；完整示例见 [Command Palette](/docs/components/command-palette/)。

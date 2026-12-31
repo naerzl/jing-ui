@@ -1,0 +1,21 @@
+.jing-bubble-icon {
+  --bubble-tone: var(--neutral, hsl(216 18% 42%));
+  color: var(--bubble-tone);
+  background: color-mix(in srgb, var(--bubble-tone) 12%, transparent);
+}
+
+.jing-bubble-icon[data-tone="info"] {
+  --bubble-tone: var(--info, hsl(214 78% 44%));
+}
+
+.jing-bubble-icon[data-tone="success"] {
+  --bubble-tone: var(--success, hsl(158 64% 30%));
+}
+
+.jing-bubble-icon[data-tone="warning"] {
+  --bubble-tone: var(--warning, hsl(34 86% 36%));
+}
+
+.jing-bubble-icon[data-tone="danger"] {
+  --bubble-tone: var(--destructive, hsl(0 68% 48%));
+}

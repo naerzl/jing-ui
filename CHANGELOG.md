@@ -1,5 +1,13 @@
 # 变更记录
 
+## 0.6.0
+
+- **新增 4 个高级交互组件**：`file-upload`（拖拽上传队列、类型/大小校验、进度与失败重试）、`bubble-popover`（带箭头与语义状态色的气泡弹窗）、`command-palette`（分组搜索与键盘导航命令面板）以及业务块 `ai-chat`（AI 对话面板：消息流、思考/流式/错误状态、快捷提问、复制重试与输入/停止控制）。
+- **宿主驱动的受控数据流**：`file-upload` 通过 `upload(file, { onProgress, signal })` 注入上传实现，`ai-chat` 完全由 `messages` 与 `loading` 驱动，`command-palette` 只暴露受控 `open` / `query` 而不安装全局快捷键；组件不耦合请求、模型 SDK 或路由。
+- **轻依赖组合与语义令牌一致**：`bubble-popover` 组合官方 `popover` 并显式声明 `@radix-ui/react-popover`（箭头与关闭控件），`command-palette` 组合官方 `dialog`，新分发项之间互不依赖；`file-upload` 与 `bubble-popover` 通过独立 CSS 读取 `--success`、`--warning`、`--info` 与 `--destructive` 语义令牌并内置回退色。
+- **文档与示例补齐**：为 4 个新组件补齐独立安装命令、可交互示例、完整 Props 表、键盘/输入法与无障碍说明，新增「高级交互」组件分类；同步更新组件目录、`llms.txt`、来源项目盘点、架构与主题文档、页面组合实践与演示站示例。
+- **校验覆盖**：新增 4 组 Vitest + Testing Library 交互单测（共 17 条用例），并将新组件纳入 `pnpm registry:smoke` 临时宿主安装、TypeScript 与 Tailwind CSS 4 样式编译校验。
+
 ## 0.5.0
 
 - **新增 6 个通用基础组件**：`tag-input`（标签输入）、`number-input`（数字步进输入）、`timeline`（时间线）、`image-viewer`（多图缩略网格与全屏查看器）、`metric-card`（指标与趋势卡片）、`confirm-dialog`（受控确认对话框与异步加载态）。
