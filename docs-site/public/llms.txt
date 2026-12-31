@@ -1,16 +1,16 @@
 # Jing UI
 
-> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 4 + TypeScript + Radix UI）。当前版本：v0.5.0。旧版 Tailwind CSS 3 宿主项目请锁定 `#v0.3.0`。
+> 面向中文 B 端中后台场景的 GitHub shadcn 源码组件库（React 18 + Tailwind CSS 4 + TypeScript + Radix UI）。当前版本：v0.6.0。旧版 Tailwind CSS 3 宿主项目请锁定 `#v0.3.0`。
 
 ## 安装方式
 
 在已执行 `shadcn init` 且配置 `components.json` 的宿主项目中，直接通过 GitHub Registry 安装：
 
 ```bash
-pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.5.0
+pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.6.0
 ```
 
-自有依赖已固定到同一发布标签（如 `#v0.5.0`），CLI 会一并安装所需官方原语和 npm 依赖。
+自有依赖已固定到同一发布标签（如 `#v0.6.0`），CLI 会一并安装所需官方原语和 npm 依赖。
 
 ## 关键文档
 
@@ -23,7 +23,7 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.5.0
 - 交互演示站: https://naerzl.github.io/jing-ui/
 - 分发清单: https://github.com/naerzl/jing-ui/blob/main/registry.json
 
-## 公开分发项（24 个）
+## 公开分发项（28 个）
 
 ### 覆写原语（安装会覆盖宿主同名 `@ui/<name>.tsx`）
 - `input`: 单位后缀、字数统计与数值输入过滤
@@ -49,11 +49,15 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/<item>#v0.5.0
 - `empty-state`: 可组合图标、说明与操作的空状态
 - `result-card`: 四种语义状态的结果卡片
 - `confirm-dialog`: 受控确认对话框与异步确认加载态（组合官方 `alert-dialog`）
+- `file-upload`: 拖拽上传队列（类型/大小/数量校验、进度、失败重试、单文件替换，宿主注入上传实现）
+- `bubble-popover`: 带箭头与语义状态色的气泡弹窗（组合官方 `popover`，支持受控状态、关闭按钮与操作区）
+- `command-palette`: 分组搜索与键盘导航命令面板（组合官方 `dialog`，不内置全局快捷键）
 
 ### 业务块（安装至 `@components/business/`）
 - `page-header`: 无路由耦合页头业务块
 - `filter-bar`: 组合式表单筛选栏（`<FilterBar>` + `<FilterBarItem>`）
 - `data-table`: Schema 驱动业务表格（排序、选择、固定列、分页、加载/空状态）
+- `ai-chat`: AI 对话面板（消息流、思考/流式/错误状态、快捷提问、复制重试、输入与停止控制，完全受控）
 
 ## 非公开条目（保留兼容安装，不推荐新接入）
 - `input-count`（内部辅助项）: 被 `input` 与 `textarea` 自动依赖

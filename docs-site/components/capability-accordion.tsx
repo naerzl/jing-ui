@@ -64,7 +64,7 @@ const CAPABILITIES: Capability[] = [
     title: '中后台闭环',
     lead: '从筛选到结果，不必从零拼。',
     description:
-      '覆盖筛选栏、数据表格、描述列表、日期范围、金额精度与脱敏复制，直接支撑标准列表页、详情页、结果页与指标概览。',
+      '覆盖筛选栏、数据表格、描述列表、日期范围、金额精度、文件上传与 AI 对话，支撑列表页、详情页与智能助手场景。',
     linkLabel: '查看页面组合',
     href: '/docs/blocks/',
     Icon: Layers3,

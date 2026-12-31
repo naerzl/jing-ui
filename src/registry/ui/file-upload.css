@@ -1,0 +1,54 @@
+.jing-upload-status {
+  color: var(--muted-foreground, hsl(216 18% 39%));
+}
+
+.jing-upload-status[data-status="uploading"] {
+  color: var(--primary, hsl(224 72% 46%));
+}
+
+.jing-upload-status[data-status="success"] {
+  color: var(--success, hsl(150 62% 30%));
+}
+
+.jing-upload-status[data-status="error"] {
+  color: var(--destructive, hsl(0 68% 48%));
+}
+
+.jing-upload-progress {
+  --upload-progress-fill: var(--primary, hsl(224 72% 46%));
+  display: block;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  appearance: none;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  background: color-mix(
+    in srgb,
+    var(--foreground, hsl(220 43% 11%)) 10%,
+    transparent
+  );
+}
+
+.jing-upload-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.jing-upload-progress::-webkit-progress-value {
+  background: var(--upload-progress-fill);
+  border-radius: 999px;
+  transition: inline-size 0.2s ease;
+}
+
+.jing-upload-progress::-moz-progress-bar {
+  background: var(--upload-progress-fill);
+  border-radius: 999px;
+  transition: inline-size 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jing-upload-progress::-webkit-progress-value,
+  .jing-upload-progress::-moz-progress-bar {
+    transition: none;
+  }
+}

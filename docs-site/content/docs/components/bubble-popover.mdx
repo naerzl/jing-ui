@@ -1,0 +1,86 @@
+---
+title: Bubble Popover
+description: 带指向箭头的气泡弹窗，支持语义状态色、标题说明、操作区与关闭按钮，可绑定引导说明、字段解释与轻量确认。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/bubble-popover
+```
+
+组件基于官方 `popover` 原语封装，安装时会一并拉取 `popover`、`utils`、`@radix-ui/react-popover` 与 `lucide-react`，并把 `bubble-popover.tsx` 与 `bubble-popover.css` 写入 `@ui/`。
+
+## 使用方法
+
+```tsx
+import { Lightbulb } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  BubblePopover,
+  BubblePopoverClose,
+} from '@/components/ui/bubble-popover'
+
+<BubblePopover
+  trigger={<Button variant="outline">查看计费说明</Button>}
+  title="计费口径"
+  description="按自然月结算，退款会冲减当月费用。"
+  tone="info"
+  icon={<Lightbulb />}
+  showClose
+  actions={
+    <BubblePopoverClose asChild>
+      <Button size="sm">知道了</Button>
+    </BubblePopoverClose>
+  }
+/>
+```
+
+`BubblePopoverClose` 是 Radix `Popover.Close` 的直接导出，配合 `asChild` 包裹按钮即可点击后自动关闭气泡；需要根据业务结果关闭时，也可以传入受控的 `open` / `onOpenChange`。
+
+## 属性
+
+| Prop           | 类型                                                       | 默认       | 说明                                                               |
+| -------------- | ---------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `trigger`      | `ReactNode`                                                | 必填       | 触发气泡的控件，需支持 `ref` 与点击事件（官方 `Button` 或原生 `button`） |
+| `title`        | `ReactNode`                                                | 未设置     | 气泡标题；为字符串时同时作为气泡的可访问名称                       |
+| `description`  | `ReactNode`                                                | 未设置     | 主要说明文案，使用次要文字色                                       |
+| `children`     | `ReactNode`                                                | 未设置     | 附加内容插槽，如列表、输入框或自定义说明                           |
+| `icon`         | `ReactNode`                                                | 未设置     | 标题左侧图标，放在带语义色的圆形底内                               |
+| `tone`         | `'default' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'default'` | 图标底色语义：读取 `--info`、`--success`、`--warning`、`--destructive` |
+| `actions`      | `ReactNode`                                                | 未设置     | 底部操作区，右对齐，适合放置 Button 或 `BubblePopoverClose`        |
+| `side`         | `'top' \| 'right' \| 'bottom' \| 'left'`                   | `'bottom'` | 首选弹出方向；空间不足时自动翻转到相反方向                         |
+| `align`        | `'start' \| 'center' \| 'end'`                             | `'center'` | 相对触发控件的对齐方式                                             |
+| `sideOffset`   | `number`                                                   | `8`        | 气泡与触发控件之间的间距（px）                                     |
+| `open`         | `boolean`                                                  | 未设置     | 受控打开状态                                                       |
+| `defaultOpen`  | `boolean`                                                  | `false`    | 非受控初始打开状态                                                 |
+| `onOpenChange` | `(open: boolean) => void`                                  | 未设置     | 打开状态变化回调                                                   |
+| `showArrow`    | `boolean`                                                  | `true`     | 是否渲染指向触发控件的箭头                                         |
+| `showClose`    | `boolean`                                                  | `false`    | 是否在右上角显示关闭按钮                                           |
+| `labels`       | `{ content?: string; close?: string }`                     | 见下方     | 覆写气泡可访问名称与关闭按钮文案                                   |
+| `className`    | `string`                                                   | 未设置     | 气泡内容类名                                                       |
+
+`labels` 默认值为 `{ content: '气泡提示', close: '关闭气泡' }`。
+
+## 导出项
+
+| 导出项               | 说明                                                                 |
+| -------------------- | -------------------------------------------------------------------- |
+| `BubblePopover`      | 气泡弹窗主组件                                                       |
+| `BubblePopoverClose` | Radix `Popover.Close`，可与 `asChild` 组合按钮，在点击时关闭当前气泡 |
+
+## 交互说明
+
+- 基于 Radix Popover（Floating UI）定位：`side` 方向空间不足时会自动翻转，箭头与内容始终指向触发控件并保持在视口内。
+- 点击触发控件打开，再次点击、点击外部区域或按 `Esc` 关闭；支持受控与非受控两种用法。
+- `showClose` 在右上角渲染独立关闭按钮，使用 `Popover.Close`，不依赖受控状态即可关闭。
+- `tone` 通过 `bubble-popover.css` 的 `.jing-bubble-icon[data-tone]` 读取完整 CSS 颜色语义令牌，并使用 `color-mix` 生成 12% 的柔和底色；宿主未定义令牌时使用回退色。
+- `children` 与 `actions` 都是普通插槽，可放置输入框、链接或业务按钮，组件不内置任何点击逻辑。
+- 动画沿用官方 `popover` 原语的 `tw-animate-css` 过渡，箭头使用 `fill-popover` 随弹层明暗模式同步。
+
+## 无障碍说明
+
+- `PopoverTrigger asChild` 会为触发控件补充 `aria-expanded`、`aria-haspopup="dialog"` 与 `aria-controls`，无需手动维护。
+- 气泡内容通过标题（字符串标题优先）或 `labels.content` 提供可访问名称；关闭按钮具备中文 `aria-label`。
+- 焦点留在触发控件与气泡内部，按 `Esc` 关闭后焦点回到触发控件。
+- 文案颜色与底色通过语义令牌保证明暗模式下的对比度，状态语义不仅依赖颜色，也通过图标与标题表达。

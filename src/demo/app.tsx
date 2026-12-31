@@ -375,8 +375,8 @@ function Catalog() {
               shadcn 源码组件库
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-[15px]">
-              补齐官方原语缺失的高频表单、数据展示与业务块。通过 GitHub Registry
-              一键安装源码，完全归属你的项目自由定制。
+              补齐官方原语缺失的高频表单、数据展示、高级交互与业务块。通过
+              GitHub Registry 一键安装源码，完全归属你的项目自由定制。
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a

@@ -1,0 +1,110 @@
+---
+title: File Upload
+description: 拖拽或点击选择文件的上传队列，支持类型与大小校验、进度反馈、失败重试与单文件替换。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/file-upload
+```
+
+组件仅依赖 `utils` 与 `lucide-react`，会把 `file-upload.tsx` 与 `file-upload.css` 一并写入宿主项目的 `@ui/` 目录。上传请求由宿主通过 `upload` 回调注入，组件不耦合任何接口或上传服务。
+
+## 使用方法
+
+```tsx
+import { useState } from 'react'
+import { FileUpload, type FileUploadItem } from '@/components/ui/file-upload'
+
+const [files, setFiles] = useState<FileUploadItem[]>([])
+
+<FileUpload
+  multiple
+  accept=".pdf,.png,.jpg"
+  maxSize={10 * 1024 * 1024}
+  maxFiles={5}
+  upload={async (file, { onProgress, signal }) => {
+    await uploadFile(file, { onProgress, signal })
+  }}
+  onFilesChange={setFiles}
+/>
+```
+
+只做选文件与本地校验、不上传时，可以省略 `upload`：文件会以 `ready` 状态进入队列，由 `onFilesChange` 交给宿主自行处理。
+
+## 属性
+
+| Prop              | 类型                                                                 | 默认     | 说明                                                                   |
+| ----------------- | -------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `upload`          | `(file: File, request: FileUploadRequest) => Promise<unknown>`       | 未设置   | 单文件上传实现；返回 Promise，完成后进入成功态，失败后展示错误与重试   |
+| `multiple`        | `boolean`                                                            | `false`  | 是否允许多文件；单文件模式下新文件校验通过后会替换原文件               |
+| `accept`          | `string`                                                             | 未设置   | 原生 `accept` 规则，支持扩展名（`.pdf`）、MIME（`image/png`）与通配（`image/*`） |
+| `maxSize`         | `number`                                                             | 未设置   | 单个文件大小上限，单位字节                                             |
+| `maxFiles`        | `number`                                                             | 未设置   | 多文件模式下队列数量上限                                               |
+| `disabled`        | `boolean`                                                            | `false`  | 禁用选择、拖拽、重试与移除                                             |
+| `defaultItems`    | `readonly FileUploadItem[]`                                          | 未设置   | 初始队列，可用于回显已上传附件                                         |
+| `onFilesChange`   | `(items: FileUploadItem[]) => void`                                  | 未设置   | 队列变化回调，覆盖新增、进度、成功、失败与移除                         |
+| `onReject`        | `(file: File, reason: 'type' \| 'size' \| 'count' \| 'duplicate', message: string) => void` | 未设置 | 文件未通过校验时触发                                             |
+| `hint`            | `ReactNode`                                                          | 自动生成 | 覆盖拖拽区下方的说明文案；未传时根据 `accept` / `maxSize` / `maxFiles` 生成 |
+| `labels`          | `FileUploadLabels`                                                   | 见下方   | 覆写拖拽区、状态、错误与按钮文案                                       |
+| `className`       | `string`                                                             | 未设置   | 外层容器类名                                                           |
+| `listClassName`   | `string`                                                             | 未设置   | 文件列表容器类名                                                       |
+
+### 数据类型
+
+`FileUploadItem`：
+
+| 字段       | 类型                                              | 说明                         |
+| ---------- | ------------------------------------------------- | ---------------------------- |
+| `id`       | `string`                                          | 队列项唯一标识               |
+| `name`     | `string`                                          | 文件名                       |
+| `size`     | `number`                                          | 文件大小（字节）             |
+| `type`     | `string`                                          | MIME 类型                    |
+| `file`     | `File`                                            | 原始文件，可再次传给上传实现 |
+| `status`   | `'ready' \| 'uploading' \| 'success' \| 'error'`  | 当前状态                     |
+| `progress` | `number`                                          | 上传进度，0–100              |
+| `error`    | `string`                                          | 上传失败原因                 |
+
+`FileUploadRequest`：`{ onProgress: (percent: number) => void; signal: AbortSignal }`。`signal` 会在移除上传中的文件、单文件替换、重试新一次上传或组件卸载时中止。
+
+`labels` 默认值为：
+
+```ts
+{
+  dropzone: '点击或拖拽文件到此处上传',
+  dropzoneActive: '松开鼠标即可添加文件',
+  hint: '支持拖拽或点击选择文件',
+  browse: '选择文件',
+  uploading: '上传中',
+  ready: '待上传',
+  success: '已完成',
+  failed: '上传失败',
+  retry: '重试',
+  remove: '移除',
+  unsupported: '不支持的文件类型',
+  tooLarge: '文件超出大小限制',
+  tooMany: '超出文件数量上限',
+  duplicate: '文件已添加',
+  errors: '文件未添加',
+  dismiss: '关闭提示',
+  progress: '上传进度',
+  list: '文件列表',
+}
+```
+
+## 交互说明
+
+- 选择文件支持点击拖拽区、拖拽文件释放与键盘聚焦后触发原生文件选择；拖拽文案会切换为「松开鼠标即可添加文件」。
+- 校验按 `accept` 类型、`maxSize` 大小、`maxFiles` 数量与重复文件顺序执行；未通过的文件不会进入队列，而是汇总在 `role="alert"` 提示区并通过 `onReject` 逐个回调。
+- `upload` 回调内调用 `onProgress(0–100)` 会实时更新原生 `<progress>` 与百分比；Promise resolve 后进入 `success`，reject 后进入 `error` 并展示错误信息（优先使用 `Error.message`）。
+- 上传失败的文件在队列内提供重试按钮，重试会重新调用 `upload`；移除上传中的文件会中止对应请求，组件卸载时也会中止所有进行中的请求。
+- 单文件模式下，只有新文件通过校验才会替换原文件；校验失败时保留原文件并展示提示。
+- 上传中、成功、失败状态通过独立 CSS 读取 `--primary`、`--success` 与 `--destructive` 语义令牌，宿主未定义时使用回退色；进度条过渡在 `prefers-reduced-motion: reduce` 下关闭。
+
+## 无障碍说明
+
+- 拖拽区使用 `<label>` 包裹原生 `<input type="file">`，键盘可聚焦并唤起文件选择器，焦点环由 `focus-within` 呈现。
+- 校验失败汇总区带有 `role="alert"` 与可访问名称，移除、重试、关闭按钮均有包含文件名的中文 `aria-label`。
+- 上传进度使用原生 `<progress>` 元素并带 `max`、`value` 与 `aria-label`，读屏自动识别为 `progressbar`。
+- 状态变化不会移动焦点；失败原因与成功状态均保留清晰的可读文案，不仅依赖颜色区分。

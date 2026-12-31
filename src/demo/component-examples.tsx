@@ -1,17 +1,31 @@
 import {
   AlertTriangle,
+  Archive,
   CheckCircle2,
+  Download,
   FileText,
+  Info,
+  Lightbulb,
+  Plus,
   RotateCcw,
+  Settings,
+  ShieldAlert,
   ShieldCheck,
   TrendingDown,
+  Users,
   Wallet,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { AIChat, type AIChatMessage } from '@/registry/business/ai-chat'
 import { type ColumnDef, DataTable } from '@/registry/business/data-table'
 import { FilterBar, FilterBarItem } from '@/registry/business/filter-bar'
 import { PageHeader } from '@/registry/business/page-header'
+import { BubblePopover, BubblePopoverClose } from '@/registry/ui/bubble-popover'
+import {
+  CommandPalette,
+  type CommandPaletteItem,
+} from '@/registry/ui/command-palette'
 import { ConfirmDialog } from '@/registry/ui/confirm-dialog'
 import { CopyableText } from '@/registry/ui/copyable-text'
 import { CountedInput } from '@/registry/ui/counted-input'
@@ -24,6 +38,11 @@ import {
 } from '@/registry/ui/date-picker'
 import { DescList } from '@/registry/ui/desc-list'
 import { EmptyState } from '@/registry/ui/empty-state'
+import {
+  FileUpload,
+  type FileUploadItem,
+  type FileUploadRequest,
+} from '@/registry/ui/file-upload'
 import { ImageViewer } from '@/registry/ui/image-viewer'
 import { Input } from '@/registry/ui/input'
 import { InputCount } from '@/registry/ui/input-count'
@@ -943,6 +962,373 @@ function FilterBarExample() {
   )
 }
 
+function FileUploadExample() {
+  const [initialItems] = useState<FileUploadItem[]>(() => {
+    const sample = new File(['demo'], '年度合同.pdf', {
+      type: 'application/pdf',
+    })
+    return [
+      {
+        id: 'demo-existing',
+        file: sample,
+        name: '年度合同.pdf',
+        size: 2_400_000,
+        type: 'application/pdf',
+        status: 'success',
+        progress: 100,
+      },
+    ]
+  })
+  const [statusText, setStatusText] = useState(
+    '已有 1 个文件；新文件将显示实时进度。',
+  )
+
+  async function simulateUpload(file: File, request: FileUploadRequest) {
+    const shouldFail = file.name.toLowerCase().includes('error')
+    const target = shouldFail ? 62 : 100
+    for (let step = 5; step <= target; step += 7) {
+      if (request.signal.aborted) {
+        throw new DOMException('已取消上传', 'AbortError')
+      }
+      request.onProgress(step)
+      await new Promise((resolve) => window.setTimeout(resolve, 60))
+    }
+    if (shouldFail) {
+      throw new Error('上传服务暂不可用，请稍后重试')
+    }
+    request.onProgress(100)
+  }
+
+  return (
+    <div className="grid w-full max-w-2xl gap-3">
+      <FileUpload
+        multiple
+        accept=".pdf,.png,.jpg"
+        maxSize={10 * 1024 * 1024}
+        maxFiles={4}
+        defaultItems={initialItems}
+        upload={simulateUpload}
+        onFilesChange={(next) => {
+          const done = next.filter((item) => item.status === 'success').length
+          setStatusText(`队列共 ${next.length} 个文件，已完成 ${done} 个。`)
+        }}
+        onReject={(file, _reason, message) =>
+          setStatusText(`${file.name}：${message}`)
+        }
+      />
+      <p className="text-xs text-muted-foreground">
+        {statusText} 文件名包含 error 时会模拟失败，可直接在队列中重试。
+      </p>
+    </div>
+  )
+}
+
+function BubblePopoverExample() {
+  const [lastAction, setLastAction] = useState('点击按钮查看气泡弹窗')
+  return (
+    <div className="grid w-full max-w-2xl gap-4 rounded-xl border border-border bg-background p-6">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <BubblePopover
+          trigger={<Button variant="outline">计费说明</Button>}
+          title="计费口径"
+          description="按自然月结算，退款会冲减当月费用；示例不会发起真实扣费。"
+          tone="info"
+          icon={<Lightbulb />}
+          showClose
+          actions={
+            <BubblePopoverClose asChild>
+              <Button size="sm" onClick={() => setLastAction('已确认计费说明')}>
+                知道了
+              </Button>
+            </BubblePopoverClose>
+          }
+        />
+        <BubblePopover
+          trigger={<Button variant="outline">额度提醒</Button>}
+          title="本月额度即将用尽"
+          description="AI 调用额度已使用 92%，剩余 8%。"
+          tone="warning"
+          icon={<ShieldAlert />}
+          side="top"
+          showClose
+          actions={
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLastAction('已触发：查看用量')}
+              >
+                查看用量
+              </Button>
+              <BubblePopoverClose asChild>
+                <Button
+                  size="sm"
+                  onClick={() => setLastAction('已关闭额度提醒')}
+                >
+                  稍后提醒
+                </Button>
+              </BubblePopoverClose>
+            </>
+          }
+        />
+        <BubblePopover
+          trigger={
+            <Button variant="ghost" size="icon" aria-label="快捷入口说明">
+              <Info aria-hidden="true" />
+            </Button>
+          }
+          title="快捷入口"
+          description="气泡会跟随视口自动翻转方向，并保持箭头指向触发控件。"
+          side="top"
+        />
+      </div>
+      <p className="text-center text-xs text-muted-foreground">{lastAction}</p>
+    </div>
+  )
+}
+
+function CommandPaletteExample() {
+  const [open, setOpen] = useState(false)
+  const [result, setResult] = useState(
+    '点击按钮，或按 ⌘K / Ctrl+K 打开命令面板',
+  )
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setOpen((current) => !current)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  const items: CommandPaletteItem[] = [
+    {
+      id: 'new-order',
+      label: '新建订单',
+      description: '创建一条销售订单',
+      group: '订单',
+      icon: <Plus />,
+      shortcut: '⌘N',
+      onSelect: () => setResult('已执行：新建订单'),
+    },
+    {
+      id: 'export',
+      label: '导出账单',
+      description: '导出当月结算明细',
+      group: '订单',
+      icon: <Download />,
+      keywords: ['excel', 'csv'],
+      onSelect: () => setResult('已执行：导出账单'),
+    },
+    {
+      id: 'archived',
+      label: '查看已归档订单',
+      description: '需要管理员权限',
+      group: '订单',
+      icon: <Archive />,
+      disabled: true,
+      onSelect: () => {},
+    },
+    {
+      id: 'search-customer',
+      label: '搜索客户',
+      description: '按名称或手机号检索客户',
+      group: '客户',
+      icon: <Users />,
+      keywords: ['customer'],
+      onSelect: () => setResult('已执行：搜索客户'),
+    },
+    {
+      id: 'settings',
+      label: '打开系统设置',
+      description: '通知、团队与权限配置',
+      group: '系统',
+      icon: <Settings />,
+      shortcut: '⌘,',
+      onSelect: () => setResult('已执行：打开系统设置'),
+    },
+  ]
+
+  return (
+    <div className="flex w-full max-w-xl flex-col items-start gap-3 rounded-xl border border-border bg-background p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={() => setOpen(true)}>打开命令面板</Button>
+        <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+          ⌘K
+        </kbd>
+      </div>
+      <p className="text-xs text-muted-foreground">{result}</p>
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        items={items}
+        shortcut="⌘K"
+        emptyText="没有找到匹配的命令，试试「订单」或「客户」"
+      />
+    </div>
+  )
+}
+
+function buildDemoReply(prompt: string) {
+  if (prompt.includes('工单')) {
+    return '本周共处理工单 128 件：已完成 119 件，待跟进 9 件。问题主要集中在大客户续费与物流异常，建议优先跟进 3 张已超时工单。'
+  }
+  if (prompt.includes('订单')) {
+    return '订单 ORD-98412 当前状态为「已完成」，已于昨日 16:40 完成签收，电子发票已推送至企业邮箱。'
+  }
+  if (prompt.includes('退款')) {
+    return '近 7 天退款申请共 23 笔，退款率为 1.8%，主要原因集中在规格不符与重复下单。建议在商品详情页补充规格对照说明。'
+  }
+  return '已收到你的问题。我可以基于订单、工单与退款数据给出分析，也可以帮你整理成可直接发送给客户的回复。'
+}
+
+function AIChatExample() {
+  const [messages, setMessages] = useState<AIChatMessage[]>([])
+  const [loading, setLoading] = useState(false)
+  const intervalRef = useRef<number | null>(null)
+  const timeoutRef = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current)
+      }
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    },
+    [],
+  )
+
+  function clearTimers() {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current)
+      intervalRef.current = null
+    }
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+  }
+
+  function streamReply(assistantId: string, prompt: string) {
+    clearTimers()
+    const reply = buildDemoReply(prompt)
+    setLoading(true)
+    timeoutRef.current = window.setTimeout(() => {
+      timeoutRef.current = null
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === assistantId
+            ? { ...message, status: 'streaming' }
+            : message,
+        ),
+      )
+      let cursor = 0
+      intervalRef.current = window.setInterval(() => {
+        cursor = Math.min(reply.length, cursor + 2)
+        const done = cursor >= reply.length
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === assistantId
+              ? {
+                  ...message,
+                  content: reply.slice(0, cursor),
+                  status: done ? 'done' : 'streaming',
+                }
+              : message,
+          ),
+        )
+        if (done) {
+          if (intervalRef.current !== null) {
+            window.clearInterval(intervalRef.current)
+          }
+          intervalRef.current = null
+          setLoading(false)
+        }
+      }, 45)
+    }, 420)
+  }
+
+  function handleSubmit(text: string) {
+    const stamp = Date.now()
+    const assistantId = `assistant-${stamp + 1}`
+    setMessages((current) => [
+      ...current,
+      {
+        id: `user-${stamp}`,
+        role: 'user',
+        content: text,
+        createdAt: new Date(),
+      },
+      {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+        status: 'pending',
+        createdAt: new Date(),
+      },
+    ])
+    streamReply(assistantId, text)
+  }
+
+  function handleStop() {
+    clearTimers()
+    setLoading(false)
+    setMessages((current) =>
+      current.map((message, index) =>
+        index === current.length - 1 &&
+        message.role === 'assistant' &&
+        (message.status === 'pending' || message.status === 'streaming')
+          ? {
+              ...message,
+              status: 'done',
+              content: message.content || '已停止生成。',
+            }
+          : message,
+      ),
+    )
+  }
+
+  function handleRegenerate(message: AIChatMessage) {
+    const prompt = [...messages]
+      .reverse()
+      .find((item) => item.role === 'user')?.content
+    setMessages((current) =>
+      current.map((item) =>
+        item.id === message.id
+          ? { ...item, content: '', status: 'pending', errorText: undefined }
+          : item,
+      ),
+    )
+    streamReply(message.id, typeof prompt === 'string' ? prompt : '请重新回答')
+  }
+
+  return (
+    <div className="w-full max-w-2xl">
+      <AIChat
+        className="h-[560px]"
+        title="运维 Copilot"
+        subtitle="基于订单、工单与退款数据实时回答"
+        messages={messages}
+        loading={loading}
+        suggestions={[
+          '总结本周工单处理情况',
+          '查询订单 ORD-98412',
+          '分析近期退款原因',
+        ]}
+        onSubmit={handleSubmit}
+        onStop={handleStop}
+        onRegenerate={handleRegenerate}
+        footerHint="Enter 发送 · Shift + Enter 换行 · 回复为演示数据"
+      />
+    </div>
+  )
+}
+
 const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   input: InputExample,
   textarea: TextareaExample,
@@ -971,6 +1357,10 @@ const EXAMPLES: Record<ComponentId, () => ReactNode> = {
   'page-header': PageHeaderExample,
   'filter-bar': FilterBarExample,
   'data-table': DataTableExample,
+  'file-upload': FileUploadExample,
+  'bubble-popover': BubblePopoverExample,
+  'command-palette': CommandPaletteExample,
+  'ai-chat': AIChatExample,
 }
 
 export function ComponentExample({ name }: { name: ComponentId }) {

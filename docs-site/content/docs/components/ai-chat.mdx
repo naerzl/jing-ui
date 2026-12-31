@@ -1,0 +1,143 @@
+---
+title: AI Chat
+description: AI 对话业务块：消息流、思考与流式状态、快捷提问、复制重试与输入/停止控制。
+---
+
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/ai-chat
+```
+
+组件安装到 `@components/business/ai-chat.tsx`，仅依赖 `utils` 与 `lucide-react`，不内置任何模型 SDK 或请求逻辑。宿主负责维护 `messages` 数组、流式内容更新与 `loading` 状态。
+
+## 使用方法
+
+```tsx
+import { useState } from 'react'
+import { AIChat, type AIChatMessage } from '@/components/business/ai-chat'
+
+const [messages, setMessages] = useState<AIChatMessage[]>([])
+const [loading, setLoading] = useState(false)
+
+<AIChat
+  className="h-[560px]"
+  title="运维 Copilot"
+  subtitle="基于订单、工单与退款数据实时回答"
+  messages={messages}
+  loading={loading}
+  suggestions={['总结本周工单', '查询订单状态', '分析退款原因']}
+  onSubmit={async (text) => {
+    setLoading(true)
+    setMessages((current) => [
+      ...current,
+      { id: crypto.randomUUID(), role: 'user', content: text },
+      { id: crypto.randomUUID(), role: 'assistant', content: '', status: 'pending' },
+    ])
+    // 调用你的流式接口，持续更新最后一条 assistant 消息的 content 与 status
+  }}
+  onStop={() => setLoading(false)}
+  onRegenerate={(message) => regenerate(message)}
+/>
+```
+
+流式输出时，宿主只需持续以不可变方式更新最后一条 `assistant` 消息：
+
+```tsx
+{
+  id: 'assistant-1',
+  role: 'assistant',
+  content: accumulatedText,
+  status: 'streaming', // 结束时改为 'done'
+}
+```
+
+## 属性
+
+| Prop              | 类型                                                   | 默认       | 说明                                                                 |
+| ----------------- | ------------------------------------------------------ | ---------- | -------------------------------------------------------------------- |
+| `messages`        | `readonly AIChatMessage[]`                             | 必填       | 消息列表，由宿主维护                                                   |
+| `loading`         | `boolean`                                              | `false`    | 等待回复或流式生成中；展示思考徽标，拦截重复提交并切换停止按钮         |
+| `title`           | `ReactNode`                                            | `'AI 助手'` | 头部标题                                                              |
+| `subtitle`        | `ReactNode`                                            | 默认说明   | 头部副标题；传 `null` 可隐藏                                           |
+| `icon`            | `ReactNode`                                            | `Bot` 图标 | 头部图标插槽                                                          |
+| `headerActions`   | `ReactNode`                                            | 未设置     | 头部右侧操作区插槽                                                    |
+| `onClose`         | `() => void`                                           | 未设置     | 传入后在头部显示关闭按钮，便于放入 Dialog 或侧边面板                   |
+| `onSubmit`        | `(text: string) => void`                               | 未设置     | 提交非空输入；调用后立即清空输入框                                     |
+| `onStop`          | `() => void`                                           | 未设置     | 传入后在 `loading` 时展示停止按钮；未传时展示禁用的加载按钮            |
+| `onRegenerate`    | `(message: AIChatMessage, index: number) => void`      | 未设置     | 最后一条助手消息展示「重新生成」或「重试」按钮                         |
+| `suggestions`     | `readonly (string \| AIChatSuggestion)[]`              | 未设置     | 空状态快捷提问；字符串会同时作为展示文案与提交内容（`prompt`）          |
+| `onSuggestionClick` | `(suggestion: AIChatSuggestion) => void`             | 未设置     | 点击快捷提问时触发；未传时自动提交 `prompt` 或字符串建议               |
+| `placeholder`     | `string`                                               | 见 labels  | 输入框占位文案                                                        |
+| `footerHint`      | `ReactNode`                                            | 见 labels  | 输入区下方提示文案                                                    |
+| `composerActions` | `ReactNode`                                            | 未设置     | 输入框左侧操作插槽，如附件按钮或模型选择器                             |
+| `emptyState`      | `ReactNode`                                            | 内置空状态 | 完全自定义空状态内容                                                   |
+| `defaultValue`    | `string`                                               | `''`       | 输入框初始内容                                                        |
+| `disabled`        | `boolean`                                              | `false`    | 禁用输入、快捷提问与发送                                               |
+| `labels`          | `AIChatLabels`                                         | 见下方     | 覆写全部中文文案与无障碍标签                                           |
+| `className`       | `string`                                               | 未设置     | 外层容器类名；建议通过 `h-[…]` 或父级高度控制面板高度                   |
+
+### 消息与建议
+
+`AIChatMessage`：
+
+| 字段         | 类型                                              | 说明                                                                 |
+| ------------ | ------------------------------------------------- | -------------------------------------------------------------------- |
+| `id`         | `string`                                          | 消息唯一标识                                                         |
+| `role`       | `'user' \| 'assistant' \| 'system'`               | 消息角色，分别渲染为右侧主色气泡、左侧助手气泡与居中系统提示         |
+| `content`    | `ReactNode`                                       | 消息内容；字符串自动保留换行，也可传入 Markdown 渲染结果              |
+| `status`     | `'done' \| 'pending' \| 'streaming' \| 'error'`   | 助手消息状态；默认 `'done'`，`pending` 显示思考动画，`streaming` 显示光标 |
+| `createdAt`  | `Date \| string \| number`                        | 可选时间；可解析时格式化为 `HH:mm`，不可解析的字符串原样展示           |
+| `errorText`  | `ReactNode`                                       | 失败时展示的错误说明；默认使用 `labels.errorFallback`                 |
+| `copyText`   | `string`                                          | 当 `content` 不是字符串时，指定复制按钮写入剪贴板的纯文本              |
+
+`AIChatSuggestion`：`{ id?: string; label: ReactNode; prompt?: string; icon?: ReactNode }`。
+
+`labels` 默认值为：
+
+```ts
+{
+  region: 'AI 对话',
+  title: 'AI 助手',
+  subtitle: '随时为你解答业务问题',
+  messageList: '对话消息',
+  emptyTitle: '有什么可以帮你？',
+  emptyDescription: '输入问题开始对话，或从下面的建议中选择。',
+  input: '输入消息',
+  placeholder: '输入消息，Enter 发送',
+  send: '发送',
+  stop: '停止生成',
+  sendHint: 'Enter 发送 · Shift + Enter 换行',
+  copy: '复制回复',
+  copied: '已复制',
+  copyFailed: '复制失败',
+  regenerate: '重新生成',
+  retry: '重试',
+  thinking: '正在思考',
+  scrollToBottom: '滚动到底部',
+  assistant: 'AI 助手',
+  system: '系统提示',
+  errorFallback: '回复生成失败，请重试。',
+  close: '关闭',
+}
+```
+
+## 交互说明
+
+- 输入框为原生 `textarea`，随内容自动增高（上限 144px）；`Enter` 提交、`Shift + Enter` 换行。
+- 使用输入法组合输入中文时（`isComposing` 或 `keyCode === 229`）按 `Enter` 不会误发送，提交路径始终保留显式发送按钮。
+- 提交后立即清空草稿；`loading` 为 `true` 时阻止重复提交。传入 `onStop` 时发送按钮切换为停止按钮，否则发送按钮保持禁用并显示加载图标。
+- 消息区自动跟随最新消息滚动；用户向上翻阅后停止跟随，并出现「滚动到底部」浮动按钮。滚动行为尊重 `prefers-reduced-motion`。
+- 助手消息完成后提供复制按钮：写入 `navigator.clipboard`，成功与失败都在按钮上展示可读文案（「已复制」/「复制失败」），并通过独立 `role="status"` 区域播报，2 秒后复位。
+- 仅最后一条助手消息展示「重新生成」（`done`）或「重试」（`error`）；点击后回调 `onRegenerate(message, index)`，由宿主决定如何重置消息并重新请求。
+- 错误状态使用破坏色边框与错误文案展示失败原因，不隐藏原内容；`pending` 且无内容时显示三点思考动画。
+- 快捷提问在 `messages` 为空时展示；点击时优先触发 `onSuggestionClick`，否则提交对应 `prompt`。
+- 组件完全受控于 `messages` 与 `loading`，不发起请求、不依赖路由或权限，可置于页面、官方 Dialog 或侧边抽屉中。
+
+## 无障碍说明
+
+- 根节点为带 `aria-label` 的 `<section>`，消息区使用 `role="log"`、`aria-live="polite"`、`aria-relevant="additions text"` 与 `aria-busy`，新消息和流式更新会被读屏播报。
+- 输入框使用 `<form>` + 显式 `<button type="submit">` 提交，输入框带中文 `aria-label`；复制、重新生成、重试、停止、关闭与滚动按钮均有明确可读名称。
+- 思考状态使用 `role="status"` 与中文名称；系统提示使用 `role="note"`。
+- 图标均为装饰性（`aria-hidden`），消息角色通过布局、气泡颜色与「AI 助手」文本共同区分，不仅依赖颜色。
+- 动效（思考点、加载旋转、流式光标）使用 `motion-safe:` 变体，在减少动态效果偏好下保持静态可读。
