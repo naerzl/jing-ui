@@ -45,13 +45,13 @@ export default async function Page(props: {
       {info && (
         <div className="component-page-meta">
           <span className="component-page-meta-tags">
-            <span>{info.category}</span>
+            <span className="component-page-category">{info.category}</span>
             {info.tier === 'override' && (
               <span className="tier-badge tier-badge-override">
                 覆写官方原语
               </span>
             )}
-            {info.tier === 'business' && (
+            {info.tier === 'business' && info.category !== '业务块' && (
               <span className="tier-badge tier-badge-business">业务块</span>
             )}
             {info.tier === 'helper' && (

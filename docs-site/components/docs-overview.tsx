@@ -1,41 +1,34 @@
+'use client'
+
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
+  ArrowRight,
   ArrowUpRight,
-  Bot,
-  Code2,
-  Layers3,
-  Palette,
+  Copy,
+  MousePointerClick,
+  SlidersHorizontal,
   Terminal,
 } from 'lucide-react'
 import Link from 'next/link'
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+} from 'react'
 import { site } from '@/lib/site'
 import {
   COMPONENT_CATALOG,
   LIBRARY_VERSION,
   PUBLIC_COMPONENT_IDS,
 } from '../../src/demo/component-catalog'
+import { Brand } from './brand'
+import { CapabilityAccordion } from './capability-accordion'
+import { ComponentMarquee } from './component-marquee'
 import { InstallCommand } from './install-command'
+import { PageStack } from './page-stack'
+import { SpecimenDeck } from './specimen-deck'
 import { WorkbenchPreview } from './workbench-preview'
-
-const PILLARS = [
-  {
-    Icon: Code2,
-    title: '源码归属你的项目',
-    description:
-      '通过 shadcn CLI 直接写入仓库，零黑盒 npm 包锁定，随时按业务需求修改结构与交互。',
-  },
-  {
-    Icon: Palette,
-    title: '语义令牌彻底解耦',
-    description:
-      '全部组件只读取 shadcn CSS 变量与状态语义色，无缝适配明暗模式和任意品牌主色。',
-  },
-  {
-    Icon: Layers3,
-    title: '打通中后台闭环',
-    description:
-      '覆盖筛选、表格、页头、日期范围、金额精度与脱敏复制，直接支撑标准列表页与详情页。',
-  },
-]
 
 const CATEGORY_DESC: Record<string, string> = {
   表单输入: '带计数与单位的输入、可清空选择、多选、日期范围、标签与数字步进。',
@@ -46,149 +39,383 @@ const CATEGORY_DESC: Record<string, string> = {
   业务块: '页头、组合式筛选栏与 Schema 驱动业务表格。',
 }
 
-export function DocsOverview() {
-  const categories = Array.from(
-    new Set(PUBLIC_COMPONENT_IDS.map((id) => COMPONENT_CATALOG[id].category)),
-  ).map((name) => ({
-    name,
-    count: PUBLIC_COMPONENT_IDS.filter(
-      (id) => COMPONENT_CATALOG[id].category === name,
-    ).length,
-    description: CATEGORY_DESC[name] ?? '',
-    items: PUBLIC_COMPONENT_IDS.filter(
-      (id) => COMPONENT_CATALOG[id].category === name,
-    ).slice(0, 3),
-  }))
+const WORKBENCH_NOTES = [
+  {
+    Icon: MousePointerClick,
+    label: '新建模拟订单',
+    detail: '点击工作台右上角按钮，观察表格与分页同步更新。',
+  },
+  {
+    Icon: SlidersHorizontal,
+    label: '组合筛选条件',
+    detail: '展开筛选栏，叠加关键词、订单状态与日期范围。',
+  },
+  {
+    Icon: Copy,
+    label: '验证复制反馈',
+    detail: '点击订单号即可复制，状态与提示会即时响应。',
+  },
+]
 
+const CATEGORIES = Array.from(
+  new Set(PUBLIC_COMPONENT_IDS.map((id) => COMPONENT_CATALOG[id].category)),
+).map((name) => {
+  const ids = PUBLIC_COMPONENT_IDS.filter(
+    (id) => COMPONENT_CATALOG[id].category === name,
+  )
+  return {
+    name,
+    count: ids.length,
+    description: CATEGORY_DESC[name] ?? '',
+    items: ids.slice(0, 3),
+  }
+})
+
+export function DocsOverview() {
+  const rootRef = useRef<HTMLDivElement>(null)
   const llmsHref = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/llms.txt`
 
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    gsap.registerPlugin(ScrollTrigger)
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    if (reduceMotion) return
+
+    const ctx = gsap.context(() => {
+      const intro = gsap.timeline({
+        defaults: { ease: 'expo.out' },
+        delay: 0.08,
+      })
+      intro
+        .from('.hero-copy > *', {
+          y: 28,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.075,
+        })
+        .from(
+          '[data-specimen-layer] .specimen-layer-inner',
+          {
+            y: 42,
+            opacity: 0,
+            scale: 0.94,
+            duration: 1,
+            stagger: 0.09,
+          },
+          0.16,
+        )
+        .from('.docs-marquee', { opacity: 0, duration: 0.6 }, 0.5)
+
+      gsap.to('.hero-grid', {
+        yPercent: 9,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.home-hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+
+      gsap.fromTo(
+        '.workbench-shell',
+        { y: 48, scale: 0.9, opacity: 0.4 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.workbench-section',
+            start: 'top 82%',
+            end: 'top 24%',
+            scrub: 0.5,
+          },
+        },
+      )
+
+      gsap.to('.workbench-shell', {
+        scale: 0.96,
+        opacity: 0.42,
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: '.workbench-section',
+          start: 'bottom 28%',
+          end: 'bottom 4%',
+          scrub: 0.5,
+        },
+      })
+    }, root)
+
+    return () => ctx.revert()
+  }, [])
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => ScrollTrigger.refresh())
+    })
+    observer.observe(root)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  function handleTilePointerMove(event: ReactPointerEvent<HTMLAnchorElement>) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty(
+      '--spot-x',
+      `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`,
+    )
+    event.currentTarget.style.setProperty(
+      '--spot-y',
+      `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`,
+    )
+  }
+
   return (
-    <div className="docs-overview not-prose">
-      <section className="hero-panel">
-        <div className="hero-grid-bg" aria-hidden="true" />
+    <div className="docs-overview not-prose" ref={rootRef}>
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="hero-backdrop" aria-hidden="true">
+          <div className="hero-grid" />
+          <div className="hero-glow" />
+        </div>
         <div className="hero-inner">
-          <div className="hero-badge">
-            <span className="release-dot" />
-            <span>v{LIBRARY_VERSION}</span>
-            <span className="hero-badge-sep" aria-hidden="true" />
-            <span>{PUBLIC_COMPONENT_IDS.length} 个公开源码组件</span>
-            <span className="hero-badge-sep" aria-hidden="true" />
-            <span>React 18 · Tailwind 4</span>
-          </div>
-          <h1 className="hero-title">
-            面向中文中后台的
-            <br />
-            shadcn 源码组件库
-          </h1>
-          <p className="hero-subtitle">
-            在官方 shadcn
-            原语之上，补齐高频业务输入、数据展示与列表/详情页组合块。安装即拥有源码，主题、文案与交互均可自由演进。
-          </p>
-          <div className="hero-cta-row">
-            <Link href="/docs/installation/" className="hero-btn-primary">
-              <Terminal aria-hidden="true" />
-              快速开始
-            </Link>
-            <Link href="/docs/components/" className="hero-btn-secondary">
-              浏览全部组件
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-            <Link href="/docs/blocks/" className="hero-btn-ghost">
-              查看页面组合
-            </Link>
-          </div>
-          <div className="hero-install-wrap">
-            <InstallCommand item="data-table" />
-          </div>
-        </div>
-      </section>
-
-      <section className="overview-section">
-        <div className="overview-section-head">
-          <div>
-            <h2>真实可交互工作台</h2>
-            <p>
-              下方 iframe 直接运行仓库内的 React 18 / Tailwind 4
-              分发源码，试试新建订单、展开筛选栏、排序或点击订单号复制。
+          <div className="hero-copy">
+            <h1 className="hero-title" id="home-title">
+              <span className="hero-line">为中文中后台，</span>
+              <span className="hero-line">造一套顺手的组件。</span>
+            </h1>
+            <p className="hero-subtitle">
+              在官方 shadcn 原语之上，补齐高频输入、数据展示与列表 /
+              详情页组合块。安装即拥有源码，主题、文案与交互都能随项目继续生长。
+            </p>
+            <div className="hero-cta-row">
+              <Link href="/docs/installation/" className="hero-btn-primary">
+                <Terminal aria-hidden="true" />
+                快速开始
+              </Link>
+              <Link href="/docs/components/" className="hero-btn-secondary">
+                浏览全部组件
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="hero-install-wrap">
+              <InstallCommand item="data-table" />
+            </div>
+            <p className="hero-footnote">
+              MIT 许可 · 源码写入你的仓库 · React 18 / Tailwind CSS 4
             </p>
           </div>
-          <Link href="/docs/blocks/">
-            查看页面组合代码 <ArrowUpRight />
-          </Link>
+          <div className="hero-stage">
+            <SpecimenDeck />
+          </div>
         </div>
-        <WorkbenchPreview demoUrl={site.demo} />
       </section>
 
-      <section className="overview-pillars" aria-label="核心特性">
-        {PILLARS.map(({ Icon, title, description }) => (
-          <div key={title} className="pillar-card">
-            <span className="pillar-icon">
-              <Icon aria-hidden="true" />
-            </span>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </div>
-        ))}
-      </section>
+      <ComponentMarquee />
 
-      <section className="overview-section">
-        <div className="overview-section-head">
-          <div>
-            <h2>按分类浏览</h2>
-            <p>公开目录已隐藏内部辅助项与废弃项，覆盖 5 类高频场景。</p>
+      <div className="home-body">
+        <section
+          className="home-section workbench-section"
+          aria-labelledby="workbench-title"
+        >
+          <div className="section-head">
+            <div className="section-head-copy">
+              <h2 id="workbench-title">不用想象，直接上手。</h2>
+              <p>
+                下方 iframe
+                直接运行仓库内的分发源码。试着筛选订单、切换预览宽度、按金额排序，或点击订单号复制。
+              </p>
+            </div>
+            <Link href="/docs/blocks/" className="section-link">
+              查看页面组合代码 <ArrowUpRight aria-hidden="true" />
+            </Link>
           </div>
-          <Link href="/docs/components/">
-            进入完整目录 <ArrowUpRight />
-          </Link>
-        </div>
-        <div className="category-grid">
-          {categories.map((cat) => (
-            <Link
-              key={cat.name}
-              href="/docs/components/"
-              className="category-card"
+          <div className="workbench-shell">
+            <WorkbenchPreview demoUrl={site.demo} />
+          </div>
+          <ul className="workbench-notes" aria-label="工作台操作提示">
+            {WORKBENCH_NOTES.map(({ Icon, label, detail }) => (
+              <li key={label}>
+                <span className="workbench-note-icon" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="workbench-note-copy">
+                  <strong>{label}</strong>
+                  <span>{detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          className="home-section capability-section"
+          aria-labelledby="capability-title"
+        >
+          <div className="section-head">
+            <div className="section-head-copy">
+              <h2 id="capability-title">好用的组件，首先得好改。</h2>
+              <p>
+                从安装方式、主题令牌到页面闭环与 Agent
+                索引，所有设计都围绕「源码属于宿主项目」展开。
+              </p>
+            </div>
+          </div>
+          <CapabilityAccordion />
+        </section>
+
+        <section
+          className="home-section category-section"
+          aria-labelledby="category-title"
+        >
+          <div className="section-head">
+            <div className="section-head-copy">
+              <h2 id="category-title">按场景，挑下一块。</h2>
+              <p>
+                公开目录覆盖 {CATEGORIES.length} 类高频场景，共{' '}
+                {PUBLIC_COMPONENT_IDS.length}
+                个公开源码组件；内部辅助项与废弃项不进入公开目录。
+              </p>
+            </div>
+            <Link href="/docs/components/" className="section-link">
+              进入完整目录 <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="category-bento">
+            {CATEGORIES.map((category, index) => (
+              <Link
+                key={category.name}
+                href="/docs/components/"
+                className="bento-tile"
+                onPointerMove={handleTilePointerMove}
+              >
+                <div className="bento-tile-head">
+                  <h3>{category.name}</h3>
+                  <span className="bento-tile-meta">
+                    <span className="bento-count">{category.count} 个</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </div>
+                <p>{category.description}</p>
+                <div className="bento-tags">
+                  {category.items.map((id) => (
+                    <code key={id}>{id}</code>
+                  ))}
+                  {category.count > category.items.length ? (
+                    <span className="bento-more">
+                      +{category.count - category.items.length}
+                    </span>
+                  ) : null}
+                </div>
+                {index === 0 ? (
+                  <div className="bento-widget" aria-hidden="true">
+                    <div className="bento-widget-head">
+                      <span>Input</span>
+                      <span>7 / 24 字</span>
+                    </div>
+                    <div className="bento-widget-input">
+                      <span>Jing UI</span>
+                      <i className="bento-caret" />
+                    </div>
+                    <div className="bento-widget-row">
+                      <span>Select</span>
+                      <span>Date Picker</span>
+                      <span>Tag Input</span>
+                      <span>+4</span>
+                    </div>
+                    <div className="bento-widget-tags">
+                      <span data-tone="success">已结算</span>
+                      <span data-tone="info">履约中</span>
+                      <span data-tone="warning">待支付</span>
+                    </div>
+                  </div>
+                ) : null}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <PageStack />
+
+        <section className="home-cta" aria-labelledby="cta-title">
+          <div className="home-cta-grid" aria-hidden="true" />
+          <div className="home-cta-copy">
+            <h2 id="cta-title">
+              把第一块组件，
+              <br />
+              装进你的项目。
+            </h2>
+            <p>
+              准备好
+              components.json，从一条命令开始。安装后源码归你，后面怎么改都由你的业务决定。
+            </p>
+            <div className="home-cta-actions">
+              <Link href="/docs/installation/" className="cta-btn-primary">
+                快速开始 <ArrowRight aria-hidden="true" />
+              </Link>
+              <Link href="/docs/components/" className="cta-btn-secondary">
+                浏览全部组件 <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <div className="home-cta-aside">
+            <span className="home-cta-aside-title">更多入口</span>
+            <Link href="/docs/blocks/">
+              页面组合实践 <ArrowUpRight aria-hidden="true" />
+            </Link>
+            <Link href="/docs/theming/">
+              主题与语义令牌 <ArrowUpRight aria-hidden="true" />
+            </Link>
+            <a href={llmsHref} target="_blank" rel="noreferrer">
+              llms.txt <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a
+              href={`${site.github}/blob/main/registry.json`}
+              target="_blank"
+              rel="noreferrer"
             >
-              <div className="category-card-head">
-                <strong>{cat.name}</strong>
-                <span>{cat.count}</span>
-              </div>
-              <p>{cat.description}</p>
-              <div className="category-card-tags">
-                {cat.items.map((id) => (
-                  <code key={id}>{id}</code>
-                ))}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="agent-card">
-        <div className="agent-card-main">
-          <span className="agent-card-icon">
-            <Bot aria-hidden="true" />
-          </span>
-          <div>
-            <h3>AI / Agent 友好索引</h3>
-            <p>
-              提供结构化 <code>llms.txt</code> 与标准 <code>registry.json</code>
-              ，方便编码助手准确查询组件分层、依赖与安装命令。
-            </p>
+              registry.json <ArrowUpRight aria-hidden="true" />
+            </a>
           </div>
-        </div>
-        <div className="agent-card-links">
-          <a href={llmsHref} target="_blank" rel="noreferrer">
-            打开 llms.txt <ArrowUpRight />
-          </a>
-          <a
-            href={`${site.github}/blob/main/registry.json`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            registry.json <ArrowUpRight />
-          </a>
-        </div>
-      </section>
+        </section>
+
+        <footer className="home-footer">
+          <div className="home-footer-brand">
+            <Brand />
+            <span className="home-footer-version">v{LIBRARY_VERSION}</span>
+          </div>
+          <p>
+            面向中文 B 端中后台的 shadcn
+            源码组件库。组件源码与演示站使用同一份文件。
+          </p>
+          <div className="home-footer-links">
+            <a href={site.github} target="_blank" rel="noreferrer">
+              GitHub <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a
+              href={`${site.github}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              MIT 许可 <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        </footer>
+      </div>
     </div>
   )
 }

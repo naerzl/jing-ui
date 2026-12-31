@@ -15,6 +15,7 @@ const config = {
   output: 'export',
   reactStrictMode: true,
   trailingSlash: true,
+  devIndicators: false,
   images: { unoptimized: true },
   basePath,
   env: { NEXT_PUBLIC_BASE_PATH: basePath ?? '' },

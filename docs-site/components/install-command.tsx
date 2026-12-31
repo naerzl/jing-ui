@@ -109,6 +109,9 @@ export function InstallCommand({
         </div>
       </div>
       <pre className="install-command-code">
+        <span className="install-command-prompt" aria-hidden="true">
+          $
+        </span>
         <code>{command}</code>
       </pre>
     </div>
