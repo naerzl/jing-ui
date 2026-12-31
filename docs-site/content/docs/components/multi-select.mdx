@@ -9,16 +9,25 @@ description: 受控多选器，支持搜索、选择当前结果、取消全选�
 pnpm dlx shadcn@latest add naerzl/jing-ui/multi-select
 ```
 
+安装会一并拉取官方 `button`、`checkbox`、`input`、`popover`、`separator` 原语，以及 `lucide-react` 与 `class-variance-authority`。`input` 为覆写原语，会同时带入 `utils` 与内部辅助项 `input-count`。
+
 ## 使用方法
 
 ```tsx
-const [selected, setSelected] = useState<string[]>([])
+import { useState } from 'react'
+import { MultiSelect } from '@/components/ui/multi-select'
+
+const [selected, setSelected] = useState<string[]>(['react'])
 
 <MultiSelect
   aria-label="技术栈"
+  placeholder="选择技术栈"
+  searchPlaceholder="搜索技术栈"
+  emptyText="没有匹配的技术栈"
   options={[
     { label: 'React', value: 'react' },
     { label: 'Vue', value: 'vue' },
+    { label: 'Angular', value: 'angular', disabled: true },
   ]}
   value={selected}
   onValueChange={setSelected}
@@ -27,14 +36,36 @@ const [selected, setSelected] = useState<string[]>([])
 
 ## 属性
 
-| Prop             | 类型                                                                        | 默认    | 说明             |
-| ---------------- | --------------------------------------------------------------------------- | ------- | ---------------- |
-| `options`        | `readonly { label: string; value: string \| number; disabled?: boolean }[]` | 必填    | 候选项           |
-| `value`          | `readonly (string \| number)[]`                                             | 必填    | 当前选择         |
-| `onValueChange`  | `(next) => void`                                                            | 必填    | 选择变化回调     |
-| `searchable`     | `boolean`                                                                   | `true`  | 显示搜索         |
-| `allowSelectAll` | `boolean`                                                                   | `true`  | 操作当前过滤结果 |
-| `allowClear`     | `boolean`                                                                   | `true`  | 清空全部         |
-| `disabled`       | `boolean`                                                                   | `false` | 禁用触发器       |
+| Prop               | 类型                                                                        | 默认                 | 说明                                                                 |
+| ------------------ | --------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------- |
+| `options`          | `readonly { label: string; value: string \| number; disabled?: boolean }[]` | 必填                 | 候选项                                                               |
+| `value`            | `readonly (string \| number)[]`                                             | 必填                 | 当前选择，完全受控                                                   |
+| `onValueChange`    | `(next: (string \| number)[]) => void`                                      | 必填                 | 选择变化回调，需由宿主写回 `value`                                   |
+| `placeholder`      | `string`                                                                    | `'请选择'`           | 未选择时触发器显示的占位文案                                         |
+| `searchPlaceholder`| `string`                                                                    | `'搜索选项'`         | 搜索框占位文案                                                       |
+| `emptyText`        | `string`                                                                    | `'没有匹配的选项'`   | 搜索无结果时的提示文案                                               |
+| `searchable`       | `boolean`                                                                   | `true`               | 是否显示搜索框                                                       |
+| `allowSelectAll`   | `boolean`                                                                   | `true`               | 是否显示「全选 / 取消全选」按钮（仅作用于当前过滤结果）              |
+| `allowClear`       | `boolean`                                                                   | `true`               | 是否显示「清空」按钮                                                 |
+| `disabled`         | `boolean`                                                                   | `false`              | 禁用触发器                                                           |
+| `className`        | `string`                                                                    | 未设置               | 触发器按钮类名                                                       |
+| `aria-label`       | `string`                                                                    | `'多选'`             | 触发器与搜索框的可访问名称来源                                       |
 
-`aria-label` 应明确说明选择内容。此组件适合中小列表；大数据量需要服务端搜索或虚拟列表时应另建组件。
+`MultiSelectOption<T>` 的 `value` 支持 `string` 与 `number`；`MultiSelectValue` 即二者联合类型。
+
+## 交互说明
+
+- 组件完全受控：勾选选项、全选、取消全选与清空都会调用 `onValueChange`，不会自行修改 `value`。
+- 触发器展示已选选项的 `label`，多个值以「、」连接；找不到对应选项时回退显示原始值，文本同时写入 `title` 以支持悬停查看。
+- 搜索对选项 `label` 做忽略大小写的包含匹配，关闭弹层时自动清空搜索词；搜索无结果时展示 `emptyText`。
+- 「全选」只处理当前过滤结果中未禁用的选项，并保留已选但被搜索过滤掉的隐藏项；「取消全选」只移除当前可见可选项。「清空」直接回调空数组。
+- 禁用选项仍展示但不可勾选，且不参与全选；`searchable={false}`、`allowSelectAll={false}`、`allowClear={false}` 可分别隐藏搜索框与底部操作区。
+- 弹层基于官方 `popover`，点击外部或按 `Esc` 关闭；关闭后重新打开搜索词为空。
+
+## 无障碍说明
+
+- 触发器是原生 `Button`，具备 `aria-label`（默认「多选」）与 `aria-expanded`；内选摘要作为可见文本展示，箭头图标设置 `aria-hidden="true"`。由于 `aria-label` 会覆盖按钮名称，宿主应在标签中说明用途，必要时随选择同步更新 `aria-label`。
+- 搜索框使用 `aria-label`「搜索 + `aria-label`」（例如「搜索技术栈」），通过 `placeholder` 提示搜索内容。
+- 选项列表放在带 `sr-only` `legend` 的 `<fieldset>` 中，legend 文本为「`<aria-label>`选项」；每个选项通过 `<label htmlFor>` 关联 Radix `Checkbox`，可访问名称来自选项文案，禁用项同时设置原生 `disabled`。
+- 无匹配结果使用 `role="status"` 文本播报；底部按钮为原生按钮（「全选 / 取消全选」「清空」），已选数量以普通文本展示，没有额外的 `aria-live`。
+- 弹层由 Radix Popover 渲染为 `role="dialog"`，但未设置单独可访问名称；选项组与搜索框已分别通过 legend 与 `aria-label` 命名，宿主可在触发器和周边文案中补充上下文。

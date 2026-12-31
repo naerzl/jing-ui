@@ -3,20 +3,57 @@ title: Textarea
 description: 原生文本域 Props 与可选字数统计，仅适配语义样式类。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/textarea
+```
+
+此分发项属于**覆写原语**，安装会覆盖宿主项目的 `@ui/textarea.tsx`，并自动拉取 `utils` 与内部辅助项 `input-count`。
+
 ## 使用方法
 
 ```tsx
 <Textarea maxLength={120} showCount placeholder="补充说明" />
 ```
 
+```tsx
+import { useState } from 'react'
+import { Textarea } from '@/components/ui/textarea'
+
+const [note, setNote] = useState('')
+
+<Textarea
+  aria-label="补充说明"
+  value={note}
+  onChange={(event) => setNote(event.target.value)}
+  maxLength={120}
+  showCount
+/>
+```
+
 ## 属性
 
-| Prop           | 类型               | 默认    | 说明                                   |
-| -------------- | ------------------ | ------- | -------------------------------------- |
-| `showCount`    | `boolean`          | `false` | 与数值型 `maxLength` 同时传入时显示计数 |
-| `maxLength`    | `number`           | 未设置  | 最大字符数限制                         |
-| `value`        | `string`           | 未设置  | 受控值                                 |
-| `defaultValue` | `string`           | 未设置  | 非受控初始值                           |
-| `className`    | `string`           | 未设置  | 作用于文本域元素（尺寸类同步外层容器） |
+| Prop                     | 类型                                | 默认    | 说明                                                   |
+| ------------------------ | ----------------------------------- | ------- | ------------------------------------------------------ |
+| `showCount`              | `boolean`                           | `false` | 与数值型 `maxLength` 同时传入时显示右下角计数          |
+| `maxLength`              | `number`                            | 未设置  | 原生最大字符数限制，同时决定是否显示计数               |
+| `value`                  | `string`                            | 未设置  | 受控值                                                 |
+| `defaultValue`           | `string`                            | 未设置  | 非受控初始值                                           |
+| `onChange`               | `React.ChangeEventHandler<HTMLTextAreaElement>` | 未设置 | 原生变更回调                                           |
+| `className`              | `string`                            | 未设置  | 文本域类名；显示计数时宽度/尺寸与 flex 布局类会同步到外层容器 |
+| `id` / `aria-label` 等   | 原生 `textarea` Props               | 未设置  | 其余属性与 `ref` 原样透传给内部 `<textarea>`           |
 
-支持受控与非受控值，其余属性、`ref` 与 `onChange` 均沿用原生 `<textarea>`。
+## 交互说明
+
+- `showCount` 仅在 `maxLength` 为数值时生效；计数形如 `12/120`，随输入更新，原生 `maxLength` 限制输入长度。
+- 传入 `value` 时计数由父组件驱动；未传 `value` 时组件内部记录长度并随输入更新。
+- 显示计数时，组件会在 `<textarea>` 保留原 `className` 的同时，把其中的宽度、`min-w-*`、`max-w-*`、`basis-*`、`flex-1`/`flex-auto`/`flex-initial`/`flex-none`、`grow*`、`shrink*` 类（兼容响应式前缀与 Tailwind 4 后缀 `!`/旧版前缀 `!`）复制到外层容器，使外层宽度随输入域变化。
+- 不显示计数时直接返回原生 `<textarea>`，不产生额外包裹节点。
+
+## 无障碍说明
+
+- 内部是原生 `<textarea>`，`id`、`aria-label`、`aria-describedby`、`placeholder`、`disabled`、`readOnly` 等属性与 `ref` 原样透传；宿主需提供可访问名称。
+- 文本域保留原生 `focus-visible:ring-1` 焦点环，禁用时设置原生 `disabled` 与降低透明度。
+- 计数是普通 `<span>` 文本，没有 `aria-live`，也不会自动关联 `aria-describedby`；需要读屏播报字数或上限时由宿主补充 `aria-describedby` 或提示文案。
+- 显示计数时计数层使用 `pointer-events-none`，不会阻挡文本域的点击与选择。

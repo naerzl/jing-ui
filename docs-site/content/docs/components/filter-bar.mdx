@@ -9,7 +9,7 @@ description: 组合式列表页筛选栏业务块，内置表单回车查询、�
 pnpm dlx shadcn@latest add naerzl/jing-ui/filter-bar
 ```
 
-`FilterBar` 采用组合式容器设计，安装时不会强制拉取 `input`、`select`、`multi-select` 或 `date-picker` 等子组件。
+安装会拉取官方 `button`、`utils` 原语，以及 `lucide-react` 与 `class-variance-authority`；组件写入 `@components/business/filter-bar.tsx`。`FilterBar` 采用组合式容器设计，安装时不会强制拉取 `input`、`select`、`multi-select` 或 `date-picker` 等子组件。
 
 ## 使用方法
 
@@ -41,6 +41,7 @@ import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
 
 | Prop                | 类型                                                                               | 说明                                     |
 | ------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------- |
+| `children`          | `ReactNode`                                                                        | 必填，筛选项容器，通常为 `FilterBarItem` 或 `Fragment` |
 | `onSubmit`          | `() => void`                                                                       | 点击查询或输入框回车时触发               |
 | `onReset`           | `() => void`                                                                       | 点击重置时触发                           |
 | `columns`           | `1 \| 2 \| 3 \| 4`                                                                 | 桌面端网格列数，默认 `3`                 |
@@ -52,14 +53,33 @@ import { FilterBar, FilterBarItem } from '@/components/business/filter-bar'
 | `showReset`         | `boolean`                                                                          | 是否显示重置按钮，默认随 `onReset` 显示  |
 | `extraActions`      | `ReactNode`                                                                        | 动作区额外按钮插槽                       |
 | `labels`            | `{ submit?; reset?; expand?; collapse?; region? }`                                 | 覆写查询、重置、展开/收起及无障碍区域名  |
+| `className`         | `string`                                                                           | 表单根节点类名                           |
+
+`labels` 默认值为 `{ submit: '查询', reset: '重置', expand: '展开', collapse: '收起', region: '筛选条件' }`。
 
 ### `FilterBarItem`
 
-| Prop       | 类型       | 说明                         |
-| ---------- | ---------- | ---------------------------- |
-| `label`    | `ReactNode` | 筛选项标签                  |
-| `htmlFor`  | `string`   | 关联输入控件 ID              |
-| `colSpan`  | `1 \| 2`   | 跨列数，适合日期范围等宽控件 |
-| `children` | `ReactNode` | 任意输入或自定义筛选控件    |
+| Prop        | 类型            | 说明                         |
+| ----------- | --------------- | ---------------------------- |
+| `label`     | `ReactNode`     | 筛选项标签                   |
+| `htmlFor`   | `string`        | 关联输入控件 ID              |
+| `colSpan`   | `1 \| 2`        | 跨列数，适合日期范围等宽控件 |
+| `children`  | `ReactNode`     | 必填，任意输入或自定义筛选控件 |
+| `className` | `string`        | 单项容器类名                 |
 
-根节点使用 `<form role="search">`，确保回车提交与读屏语义符合无障碍预期，同时兼容 React 18。
+## 交互说明
+
+- 根节点使用 `<form role="search">`：点击查询按钮或在输入框内按 `Enter` 都会触发提交并阻止页面刷新，`loading` 为真时忽略提交。
+- 重置按钮是 `type="button"`，仅在 `showReset ?? Boolean(onReset)` 为真时显示；组件只调用 `onReset`，不会自动清空筛选项值。
+- 折叠逻辑按子项数量判断：提供合法的 `visibleCount` 且筛选项数量大于它时可折叠，默认折叠并只渲染前 `visibleCount` 个筛选项（未渲染的项不在 DOM 中）；展开/收起按钮带 `aria-expanded`。
+- `collapsed` 传入时为受控折叠状态，需配合 `onCollapsedChange`；未传时由组件内部维护。`children` 中的 `Fragment` 会被展平，`null`/`undefined`/布尔值会被忽略。
+- 栅格列数按断点响应：1 列固定；2/3/4 列在 `sm`/`lg` 断点逐步增加；`FilterBarItem` 的 `colSpan={2}` 在 `sm` 以上跨两列。
+- `loading` 时查询与重置按钮禁用，查询按钮的搜索图标替换为旋转加载图标。
+
+## 无障碍说明
+
+- 根节点是带 `role="search"` 的 `<form>`，`aria-label` 来自 `labels.region`（默认「筛选条件」）；请在页面内避免多个无名称的搜索地标冲突，必要时通过 `labels.region` 区分。
+- `FilterBarItem` 在提供 `label` 时渲染原生 `<label htmlFor>`；请为对应输入控件设置相同 `id`，或自行提供 `aria-label`。
+- 查询、重置、展开/收起按钮都是原生 `<button>`；折叠按钮设置 `aria-expanded`，图标均设置 `aria-hidden="true"`。折叠后的筛选项会从 DOM 移除，读屏不会读到隐藏项。
+- `extraActions` 与子控件保留自身语义，请为按钮和输入提供可访问名称；加载中的禁用使用原生 `disabled`。
+- 表单有校验错误时应由宿主在控件旁展示并关联 `aria-describedby`，组件不提供错误汇总或 `aria-live` 区域。

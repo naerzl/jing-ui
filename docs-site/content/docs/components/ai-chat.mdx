@@ -139,5 +139,5 @@ const [loading, setLoading] = useState(false)
 - 根节点为带 `aria-label` 的 `<section>`，消息区使用 `role="log"`、`aria-live="polite"`、`aria-relevant="additions text"` 与 `aria-busy`，新消息和流式更新会被读屏播报。
 - 输入框使用 `<form>` + 显式 `<button type="submit">` 提交，输入框带中文 `aria-label`；复制、重新生成、重试、停止、关闭与滚动按钮均有明确可读名称。
 - 思考状态使用 `role="status"` 与中文名称；系统提示使用 `role="note"`。
-- 图标均为装饰性（`aria-hidden`），消息角色通过布局、气泡颜色与「AI 助手」文本共同区分，不仅依赖颜色。
+- 图标均为装饰性（`aria-hidden`）；助手消息带「AI 助手」文本标签，用户消息为右侧主色气泡，角色区分结合布局与文本标签，宿主可在外层补充更明确的角色说明。
 - 动效（思考点、加载旋转、流式光标）使用 `motion-safe:` 变体，在减少动态效果偏好下保持静态可读。

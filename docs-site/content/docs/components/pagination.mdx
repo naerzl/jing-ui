@@ -9,13 +9,21 @@ description: 页码、省略号、每页条数，以及总数仅为下限时的�
 pnpm dlx shadcn@latest add naerzl/jing-ui/pagination
 ```
 
+安装会拉取官方 `button`、`utils` 与自有 `select`（`naerzl/jing-ui/select#v0.6.0`，会覆盖宿主 `@ui/select.tsx`），以及 `lucide-react` 与 `class-variance-authority`。
+
 ## 使用方法
 
 ```tsx
+import { useState } from 'react'
+import { Pagination } from '@/components/ui/pagination'
+
+const [page, setPage] = useState(1)
+const [pageSize, setPageSize] = useState(10)
+
 <Pagination
   page={page}
   pageSize={pageSize}
-  total={total}
+  total={124}
   onChange={(nextPage, nextSize) => {
     setPage(nextPage)
     setPageSize(nextSize)
@@ -35,3 +43,21 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/pagination
 | `labels`                      | `PaginationLabels`         | 见下方默认值     | 覆写上一页、下一页与每页条数的无障碍文案 |
 
 `labels` 支持 `previous`、`next` 与 `pageSize` 三个可选字段，默认值分别为 `上一页`、`下一页` 与 `每页条数`；未传写的字段保持默认中文文案。
+
+组件同时导出 `getPaginationItems(page, maxPage)` 与类型 `PaginationItem = number | 'ellipsis-left' | 'ellipsis-right'`，用于自定义分页渲染。
+
+## 交互说明
+
+- 上一页/下一页按钮在到达边界或传入 `disabled` 时禁用；未传 `hasNextPage` 时根据 `total` 与 `pageSize` 计算最大页，传入 `hasNextPage` 时以它决定下一页是否可用（适用于总数只是下限的场景）。
+- 页码窗口规则：总页数不超过 7 页时全部展示；当前页靠近首页或末页时保留首尾页与省略号；其余情况展示首尾页、当前页前后各 2 页与省略号。省略号为普通文本 `...`，不可点击。
+- 点击页码调用 `onChange(page, normalizedPageSize)`；切换每页条数调用 `onChange(1, nextSize)` 并回到第一页。
+- 当 `pageSizeOptions` 只有一个选项且包含当前 `pageSize` 时不渲染每页条数选择器；提供多个选项或当前条数不在选项中时展示 `select`。
+- 传入非正数 `pageSize` 时按 `1` 处理；页码会被限制在合法范围内。组件完全受控，需由宿主在 `onChange` 中更新 `page` 与 `pageSize`。
+
+## 无障碍说明
+
+- 上一页/下一页是原生按钮，`aria-label` 来自 `labels.previous` / `labels.next`（默认「上一页」「下一页」）；页码按钮为原生按钮，当前页设置 `aria-current="page"`，同时用主色与边框区分，不只依赖颜色。
+- 页码按钮的可见文本就是数字；省略号以文本 `...` 呈现，未隐藏，读屏可能读出。
+- 每页条数选择器使用 `select` 原语，触发器通过 `aria-label`（默认「每页条数」）命名，支持 Radix 的选择键盘交互。
+- `disabled` 为真时禁用所有按钮与选择器；禁用采用原生 `disabled` 属性。
+- 图标（左右箭头）未显式标记 `aria-hidden`，名称由按钮的 `aria-label` 提供；当前分页变化没有 `aria-live` 播报，需要播报时由宿主结合 `onChange` 处理。

@@ -3,11 +3,24 @@ title: Steps
 description: 展示流程当前位置，提供行内和卡片两种布局。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/steps
+```
+
+安装仅依赖 `utils` 与 `lucide-react`。
+
 ## 使用方法
 
 ```tsx
+import { useState } from 'react'
+import { Steps } from '@/components/ui/steps'
+
+const [current, setCurrent] = useState(1)
+
 <Steps
-  current={1}
+  current={current}
   variant="cards"
   items={[
     { title: '基本信息', description: '填写名称' },
@@ -16,6 +29,8 @@ description: 展示流程当前位置，提供行内和卡片两种布局。
   ]}
 />
 ```
+
+组件只负责展示当前步骤，`current` 与流程切换由宿主控制。
 
 ## 属性
 
@@ -27,4 +42,19 @@ description: 展示流程当前位置，提供行内和卡片两种布局。
 | `className` | `string`                                          | 未设置     | 作用于有序列表 `<ol>`              |
 | `labels`    | `StepsLabels`                                     | 见下方默认值 | 覆写列表名称与步骤状态文案       |
 
-`labels` 支持 `list`（默认 `进度步骤`）、`completed`（默认 `已完成`）、`current`（默认 `当前步骤`）与 `upcoming`（默认 `未开始`）。状态文案以视觉隐藏文本提供给读屏器，当前步骤同时设置 `aria-current="step"`。组件仅负责进度展示，提交和跳转由宿主页面控制。
+`labels` 支持 `list`（默认 `进度步骤`）、`completed`（默认 `已完成`）、`current`（默认 `当前步骤`）与 `upcoming`（默认 `未开始`）。
+
+## 交互说明
+
+- 纯展示组件，步骤不可点击；点击、提交与路由跳转均由宿主页面控制。
+- `items` 为空时返回 `null`；`current` 为从 0 开始的索引，小于 `current` 的步骤视为已完成（显示对勾），等于 `current` 的步骤为当前步骤，其余为未开始；越界时不会报错（全部已完成或未开始）。
+- `inline` 使用换行排列的行内布局；`cards` 每项渲染为带边框的卡片并在 `sm` 宽度以上自适应多列。
+- 步骤序号以两位补零显示（`01`、`02`）；步骤标题同时作为 React key，列表内标题需保持唯一。
+- `labels` 的部分字段会与默认中文文案合并，未传写的字段保持默认。
+
+## 无障碍说明
+
+- 根节点是有序列表 `<ol>`，`aria-label` 来自 `labels.list`（默认「进度步骤」）；每个步骤是 `<li>`，当前步骤设置 `aria-current="step"`。
+- 每个步骤都在标题前提供视觉隐藏的状态文本（已完成 / 当前步骤 / 未开始，可由 `labels` 覆写），读屏无需依赖颜色或序号判断状态。
+- 序号与对勾标记容器设置 `aria-hidden="true"`，装饰图形不会被朗读；`description` 作为步骤文本的一部分被读出。
+- 纯展示列表不可聚焦，无键盘交互；宿主应通过按钮或链接控制流程切换，并为当前步骤提供清晰的状态说明。

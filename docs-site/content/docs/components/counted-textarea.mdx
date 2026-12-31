@@ -19,4 +19,27 @@ pnpm dlx shadcn@latest add naerzl/jing-ui/counted-textarea
 <CountedTextarea maxLength={120} placeholder="补充说明" />
 ```
 
-`CountedTextareaProps` 继承 `Textarea` 属性，增加 `showCount?: boolean`。仅在 `maxLength` 为数字且 `showCount` 为真时展示计数；默认展示。支持受控和非受控值。`className` 作用于外层容器。
+## 属性
+
+| Prop                     | 类型                          | 默认    | 说明                                                         |
+| ------------------------ | ----------------------------- | ------- | ------------------------------------------------------------ |
+| `showCount`              | `boolean`                     | `true`  | 与数值型 `maxLength` 同时传入时显示右下角计数                |
+| `maxLength`              | `number`                      | 未设置  | 传给内部文本域的最大长度并决定是否显示计数                   |
+| `value` / `defaultValue` | 原生 `textarea` Props         | 未设置  | 受控/非受控值，计数长度随当前值计算                          |
+| `onChange`               | 原生 `onChange`               | 未设置  | 变更时先更新内部计数，再调用宿主回调                         |
+| `className`              | `string`                      | 未设置  | 作用于外层相对定位容器（`relative w-full`）                  |
+| 其余属性 / `ref`         | 原生 `textarea` Props         | —       | 透传给内部 `Textarea`                                        |
+
+## 交互说明
+
+- 仅在 `showCount` 为真且 `maxLength` 为数值时显示计数器；`showCount` 默认为 `true`，原生 `maxLength` 限制输入长度。
+- 非受控模式下内部记录输入长度并随 `onChange` 更新；受控模式下计数由 `value` 长度决定，宿主需同步更新 `value`。
+- 计数器为右下角绝对定位（`pointer-events-none`），显示计数时文本域增加底部内边距（`pb-9`）避免遮挡。
+- 该组件已废弃，推荐迁移到覆写原语 `Textarea` 的 `showCount` 属性；两者计数均基于 `input-count` 辅助项。
+
+## 无障碍说明
+
+- 内部使用官方 `Textarea` 原语渲染原生 `<textarea>`，`id`、`aria-label` 等原生属性与 `ref` 透传；请为文本域提供可访问名称。
+- 计数器是普通 `<span>` 文本，位于右下角且 `pointer-events-none`，不会进入 Tab 顺序；没有 `aria-live`，也不会自动关联 `aria-describedby`。
+- 禁用、只读与焦点样式沿用内部 `Textarea` 原语。
+- 安装本项会覆写宿主 `textarea` 原语，升级前请确认文本域定制差异。

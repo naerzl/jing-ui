@@ -9,7 +9,7 @@ description: 展示核心指标、趋势变化、图标、加载态与补充说�
 pnpm dlx shadcn@latest add naerzl/jing-ui/metric-card
 ```
 
-安装时会同时带入 `metric-card.css`，用于渲染正向/负向趋势语义色。
+安装会拉取 `utils` 与 `lucide-react`，并同时带入 `metric-card.css`，用于渲染正向/负向趋势语义色。
 
 ## 使用方法
 
@@ -63,4 +63,18 @@ import { MetricCard } from '@/components/ui/metric-card'
 
 `labels.loading` 默认为 `'正在加载指标'`。未显式传入 `tone` 时，`up` 映射为 `positive`、`down` 映射为 `negative`、`flat` 映射为 `neutral`。趋势样式通过 `metric-card.css` 读取 `--success`、`--destructive` 与 `--neutral` 令牌，未定义时使用内置回退色。
 
-指标值、前缀与后缀均为 `ReactNode`，可以直接组合 `MoneyText`、`CopyableText` 等展示组件；组件本身不请求数据，加载态与数值格式化由调用方控制。
+## 交互说明
+
+- 纯展示组件，不请求数据；加载态与数值格式化由调用方控制。`value` 未传时显示 `—`。
+- `loading` 为真时只渲染标题与两个骨架占位块，隐藏主值、前缀/后缀、图标、趋势、说明与底部区，并设置 `role="status"`、`aria-busy="true"` 与视觉隐藏的加载文案。
+- `trend` 未传时不渲染趋势区；`direction` 默认 `flat`，决定箭头图标（上升/下降/持平）与默认语义色，`tone` 可显式覆盖。
+- 指标值、前缀、后缀、说明、图标、趋势与底部均为 `ReactNode`，可直接组合 `MoneyText`、`CopyableText` 等展示组件。
+- `footer` 带顶部分隔线，位于卡片最底部。
+
+## 无障碍说明
+
+- 加载态根节点是 `role="status"` 且 `aria-busy="true"`，内部用 `sr-only` 朗读 `labels.loading`（默认「正在加载指标」）；骨架块为无文本占位，不暴露数值。
+- 非加载态的标题是普通 `div`，不是标题元素；需要页面大纲时应由宿主在外层提供标题或通过 `aria-labelledby` 关联。
+- 趋势箭头图标设置 `aria-hidden="true"`；趋势方向与语义色是视觉辅助，`trend.value` 与 `trend.label` 的文本必须能独立说明含义（例如「较上月」或「持平」），不要只靠颜色。
+- 右上角 `icon` 容器设置 `aria-hidden="true"`，装饰性图标不会被读屏朗读；主值使用 `tabular-nums`，加载态骨架的 `animate-pulse` 未做减少动态效果适配。
+- 卡片本身不可聚焦，无键盘交互；纯展示内容中的可交互元素由宿主自行提供可访问名称。

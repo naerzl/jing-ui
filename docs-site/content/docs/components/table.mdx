@@ -3,28 +3,63 @@ title: Table
 description: 表格基础元素，额外提供 wrapperClassName 控制横向滚动容器。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/table
+```
+
+此分发项属于**覆写原语**，安装会覆盖宿主项目的 `@ui/table.tsx`，仅依赖 `utils`。`data-table` 会把本项作为自有依赖自动拉取。
+
 ## 使用方法
 
 ```tsx
 <Table wrapperClassName="max-h-80" aria-label="组件列表">
+  <TableCaption>公开组件清单</TableCaption>
   <TableHeader>
     <TableRow>
       <TableHead>名称</TableHead>
+      <TableHead>分类</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
     <TableRow>
       <TableCell>Data Table</TableCell>
+      <TableCell>业务块</TableCell>
     </TableRow>
   </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableCell colSpan={2}>共 1 项</TableCell>
+    </TableRow>
+  </TableFooter>
 </Table>
 ```
 
 ## 属性
 
-| Prop               | 类型     | 默认   | 说明                             |
-| ------------------ | -------- | ------ | -------------------------------- |
-| `wrapperClassName` | `string` | 未设置 | 作用于外层 `overflow-auto` 容器  |
-| `className`        | `string` | 未设置 | 作用于 `<table>` 元素            |
+### `Table`
 
-完整导出 `Table`、`TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`。此项是 `DataTable` 的直接依赖；安装业务表格时会自动带入。
+| Prop               | 类型     | 默认    | 说明                                                  |
+| ------------------ | -------- | ------- | ----------------------------------------------------- |
+| `wrapperClassName` | `string` | 未设置  | 作用于外层 `overflow-auto` 滚动容器                   |
+| `className`        | `string` | 未设置  | 作用于 `<table>` 元素                                 |
+| `children` 等      | 原生 `table` Props | 必填 | 其余属性与 `ref` 透传到 `<table>`                     |
+
+完整导出 `Table`、`TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHead`、`TableCell` 与 `TableCaption`。各子组件均支持原生 HTML 属性、`className` 与 `ref` 转发。
+
+## 交互说明
+
+- 组件本身是纯展示原语，不内置排序、行选择、分页或加载态；这些能力由 `data-table` 组合提供。
+- `Table` 总是包裹一层 `<div class="relative w-full overflow-auto">`，可通过 `wrapperClassName` 追加最大高度或滚动样式；宽表格依赖该容器横向滚动。
+- 行悬停与选中态通过样式类实现：`TableRow` 支持 `data-state="selected"` 高亮（`data-table` 使用该属性标记选中行）。
+- `TableCaption` 渲染 `<caption>` 表格标题（样式为次要文字色）；`TableFooter` 自带顶部边框与浅色底，常用于汇总行。
+- 子组件保留原生表格 DOM 结构，不会改变行列语义。
+
+## 无障碍说明
+
+- 输出原生 `<table>`、`<thead>`、`<tbody>`、`<tfoot>`、`<tr>`、`<th>`、`<td>` 与 `<caption>` 元素；请为 `Table` 传入 `aria-label` / `aria-labelledby` 或使用 `TableCaption` 命名表格。
+- `TableHead` 是 `<th>`，组件不会自动添加 `scope`；需要更明确的表头关联时由宿主传入 `scope="col"` 或 `scope="row"`。
+- 所有元素转发 `ref` 与 ARIA 属性，可结合外部表单或工具栏维护焦点；纯展示表格无键盘交互。
+- 滚动容器没有额外的 `role` 或 `tabIndex`，键盘滚动能力取决于浏览器；需要键盘直接滚动的场景由宿主为容器或内部控件补充焦点入口。
+- 悬停/选中背景只是辅助视觉线索，实际状态应由单元格文本或复选框等语义元素表达。

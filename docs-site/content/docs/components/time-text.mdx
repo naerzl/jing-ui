@@ -3,23 +3,49 @@ title: Time Text
 description: 日期文本，支持绝对时间、相对时间、悬停提示与等宽数字对齐。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/time-text
+```
+
+安装会拉取 `utils` 与 `dayjs`，但组件不会修改宿主项目 Day.js 的全局 locale、格式行为或原型扩展。
+
 ## 使用方法
 
 ```tsx
 <TimeText value="2026-11-05T10:00:00+08:00" mode="both" />
+<TimeText
+  value={new Date(2026, 0, 10, 12, 0)}
+  mode="relative"
+  now={new Date(2026, 0, 10, 12, 3)}
+/>
 <TimeText value={null} fallback="尚未更新" />
 ```
 
 ## 属性
 
-| Prop        | 类型                                          | 默认                 | 说明                                     |
-| ----------- | --------------------------------------------- | -------------------- | ---------------------------------------- |
-| `value`     | `string \| number \| Date \| null \| undefined` | 必填                 | 日期值                                   |
-| `format`    | `string`                                      | `'YYYY-MM-DD HH:mm'` | Day.js 格式化模板                        |
-| `mode`      | `'absolute' \| 'relative' \| 'both'`          | `'absolute'`         | 展示模式；`both` 为绝对时间 + 相对提示   |
-| `fallback`  | `string`                                      | `'—'`                | 空值或无效日期占位                       |
-| `className` | `string`                                      | 未设置               | 自定义类名（默认启用 `tabular-nums`）    |
-| `now`       | `string \| number \| Date`                    | 当前时间             | 相对时间的参考时刻，便于稳定测试与快照   |
-| `locale`    | `'zh-cn' \| 'en'`                             | `'zh-cn'`            | 格式化与相对时间文案语言                 |
+| Prop        | 类型                                          | 默认                 | 说明                                                                 |
+| ----------- | --------------------------------------------- | -------------------- | -------------------------------------------------------------------- |
+| `value`     | `string \| number \| Date \| null \| undefined` | 必填               | 日期值                                                               |
+| `format`    | `string`                                      | `'YYYY-MM-DD HH:mm'` | Day.js 风格格式化模板，支持本地化与转义 token                        |
+| `mode`      | `'absolute' \| 'relative' \| 'both'`          | `'absolute'`         | 展示模式；`relative` 以 `title` 提供绝对时间，`both` 以 `title` 提供相对时间 |
+| `fallback`  | `string`                                      | `'—'`                | 空值或无效日期占位                                                   |
+| `className` | `string`                                      | 未设置               | 自定义类名（正常值默认启用 `tabular-nums`）                          |
+| `now`       | `string \| number \| Date`                    | 当前时间             | 相对时间的参考时刻，便于稳定测试与快照；无效时回退当前时间           |
+| `locale`    | `'zh-cn' \| 'en'`                             | `'zh-cn'`            | 格式化与相对时间文案语言                                             |
 
-组件在内部完成相对时间与中英文格式化，不再调用 `dayjs.locale('zh-cn')` 或全局注册 `relativeTime` 插件，因此导入和渲染 `TimeText` 不会修改宿主项目 Day.js 的全局 locale、格式行为或原型扩展。默认保持中文相对时间（如 `3 分钟前`）与 `YYYY-MM-DD HH:mm` 绝对时间格式；如宿主需要自定义格式，可使用 Day.js 核心 token（含 `dddd`、`MMM`、`A` 等本地化 token）。
+## 交互说明
+
+- `mode="absolute"` 展示格式化后的绝对时间；`mode="relative"` 展示相对文案并把绝对时间写入 `title`；`mode="both"` 展示绝对时间并把相对文案写入 `title`。
+- 组件内部完成相对时间与中英文格式化，不调用 `dayjs.locale('zh-cn')` 或全局注册 `relativeTime` 插件，因此导入和渲染 `TimeText` 不会修改宿主项目 Day.js 的全局 locale、格式行为或原型扩展。
+- 自定义 `format` 支持 `YYYY`、`YY`、`M`/`MM`/`MMM`/`MMMM`、`D`/`DD`、`d`/`dd`/`ddd`/`dddd`、`H`/`HH`/`h`/`hh`/`a`/`A`、`m`/`mm`、`s`/`ss`、`SSS`、`Z`/`ZZ` 以及 `[原文]` 转义；时间按本地时区渲染。
+- 相对时间阈值依次覆盖几秒、分钟、小时、天、月、年，过去使用「前」、未来使用「内」；英文使用 `ago` / `in` 文案。
+- `value` 为 `null`、`undefined`、空字符串或无法解析时显示 `fallback`；相对时间的参考时刻默认取当前时间，渲染期间不会自动定时刷新。
+
+## 无障碍说明
+
+- 输出普通 `<span>` 文本，没有 `<time>` 元素或 `datetime` 属性；读屏直接朗读当前可见文本，需要机器可读时间或 `aria-label` 时由宿主外层补充。
+- 相对/绝对模式的补充时间放在 `title` 属性中：鼠标悬停可见，但该元素不可聚焦，触屏与部分读屏用户无法可靠获取；关键时间请使用 `mode="both"` 同时展示绝对时间，或由宿主提供可访问说明。
+- 空值与无效值使用次要文字色显示 `fallback`，仍是可读文本；组件没有 `aria-live`，时间变化需宿主播报。
+- 正常值带 `tabular-nums`；图标与交互控件均无，纯展示不可聚焦。

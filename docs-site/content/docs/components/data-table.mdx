@@ -11,40 +11,127 @@ description: 列配置、排序、行选择、固定列、工具栏与分页，�
 pnpm dlx shadcn@latest add naerzl/jing-ui/data-table
 ```
 
+安装会拉取官方 `checkbox`、`tooltip`、`utils` 原语，自有 `table`、`pagination`、`empty-state`（均锁定 `#v0.6.0`，其中 `table` 为覆写原语），以及 `@tanstack/react-table` 与 `lucide-react`。组件写入 `@components/business/data-table.tsx`。
+
 ## 使用方法
 
 ```tsx
+import { useState } from 'react'
+import {
+  DataTable,
+  type ColumnDef,
+  type DataTableSortState,
+} from '@/components/business/data-table'
+
 type Row = { id: string; name: string; status: string }
+
 const columns: ColumnDef<Row>[] = [
   { key: 'name', title: '名称', dataIndex: 'name', sorter: true },
   { key: 'status', title: '状态', dataIndex: 'status' },
 ]
 
+const [page, setPage] = useState(1)
+const [pageSize, setPageSize] = useState(10)
+const [selectedRowKeys, setSelectedRowKeys] = useState<(string | number)[]>([])
+const [sortState, setSortState] = useState<DataTableSortState>()
+
 <DataTable
+  aria-label="组件列表"
   columns={columns}
   data={rows}
   rowKey="id"
+  selection={{
+    selectedRowKeys,
+    onChange: (keys) => setSelectedRowKeys(keys),
+  }}
+  sortState={sortState}
+  onSortChange={setSortState}
   pagination={{
     page,
     pageSize,
     total,
-    onChange: (nextPage, nextSize) =>
-      setPagination({ page: nextPage, pageSize: nextSize }),
+    onChange: (nextPage, nextSize) => {
+      setPage(nextPage)
+      setPageSize(nextSize)
+    },
   }}
 />
 ```
 
 ## 属性
 
-| Prop                             | 说明                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `columns`                        | 列定义；支持 `width`、`fixed`、`align`、`ellipsis`、`render`、`sorter` |
-| `data` / `rowKey`                | 行数据和稳定行标识                                                     |
-| `loading` / `empty` / `toolbar`  | 加载、空状态、工具栏                                                   |
-| `selection`                      | 受控行选择；`type` 可选 `checkbox` 或 `radio`                          |
-| `sortState` / `onSortChange`     | 提供 `onSortChange` 时排序交给外部；否则内部排序                       |
-| `pagination`                     | 页码、每页条数、总数和回调；支持 `totalIsEstimate`、`hasNextPage`      |
-| `fillHeight` / `scroll` / `size` | 高度、横向滚动和密度                                                   |
-| `labels`                         | 覆写选择列无障碍文案：`selectAll`（默认 `全选`）与 `selectRow`（默认 `选择行`） |
+### `DataTable`
 
-依赖 TanStack Table 8、Checkbox、Tooltip，以及本仓库的 Table、Pagination、Empty State。安装命令会自动拉取依赖。`pagination.onChange` 缺失时分页禁用，避免无效点击。
+| Prop                             | 类型                                                                 | 默认     | 说明                                                                 |
+| -------------------------------- | -------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
+| `columns`                        | `ColumnDef<T>[]`                                                     | 必填     | 列定义，见下方说明                                                   |
+| `data`                            | `T[]`                                                                | 必填     | 当前页或全部行数据                                                   |
+| `rowKey`                         | `keyof T \| ((row: T) => string)`                                    | 必填     | 稳定行标识                                                           |
+| `loading`                        | `boolean`                                                            | `false`  | 展示跨列加载行「加载中...」                                          |
+| `toolbar`                        | `ReactNode`                                                          | 未设置   | 顶部工具栏插槽                                                       |
+| `empty`                          | `ReactNode`                                                          | 未设置   | 空状态插槽，默认 `<EmptyState title="暂无数据" />`                   |
+| `className`                      | `string`                                                             | 未设置   | 外层容器类名                                                         |
+| `fillHeight`                     | `boolean`                                                            | `false`  | 占满父容器高度，表头粘性固定在顶部                                   |
+| `size`                           | `'default' \| 'compact'`                                             | `'default'` | 密度档位，`compact` 缩小字号与内边距                              |
+| `tableLayout`                    | `'auto' \| 'fixed'`                                                  | 未设置   | 表格布局；未传时存在 `ellipsis` 列按 `fixed`，否则 `auto`            |
+| `scroll`                         | `{ x?: number \| string }`                                           | 未设置   | 横向滚动最小宽度，写入表格 `minWidth`                                |
+| `aria-label`                     | `string`                                                             | 未设置   | 透传给 `Table` 的无障碍名称                                          |
+| `labels`                         | `DataTableLabels`                                                    | 见下方   | 覆写选择列无障碍文案                                                 |
+| `pagination`                     | 分页配置对象，见下方                                                 | 未设置   | 页码、每页条数、总数与回调                                           |
+| `selection`                      | 行选择配置对象，见下方                                               | 未设置   | 受控行选择                                                           |
+| `sortState`                      | `{ key: string; order: 'asc' \| 'desc' }`                            | 未设置   | 受控排序状态                                                         |
+| `onSortChange`                   | `(sortState: DataTableSortState \| undefined) => void`               | 未设置   | 传入后排序交给外部（远程排序），组件不内部排序                       |
+
+`labels` 默认值为 `{ selectAll: '全选', selectRow: '选择行' }`，可只覆写其中一个字段。
+
+### `ColumnDef<T>`
+
+| 字段        | 类型                                             | 说明                                                               |
+| ----------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `key`       | `string`                                         | 必填，列唯一键                                                      |
+| `title`     | `ReactNode`                                      | 必填，表头内容                                                      |
+| `width`     | `number \| string`                               | 列宽；作固定列偏移时仅累加 `number` 或 `"Npx"` 宽度                 |
+| `fixed`     | `'left' \| 'right'`                              | 粘性固定列                                                          |
+| `align`     | `'left' \| 'center' \| 'right'`                  | 单元格对齐                                                          |
+| `ellipsis`  | `boolean`                                        | 单行截断并在溢出时通过 Tooltip 展示完整文本                         |
+| `render`    | `(row: T, index: number) => ReactNode`           | 自定义单元格渲染                                                    |
+| `dataIndex` | `keyof T \| string`                              | 取值字段，默认使用 `key`                                            |
+| `sorter`    | `boolean`                                        | 是否显示排序按钮                                                    |
+
+### `pagination`
+
+| 字段               | 类型                                       | 说明                                                               |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------ |
+| `page` / `pageSize` / `total` | `number`                        | 当前页、每页条数、记录总数                                         |
+| `onChange`         | `(page: number, pageSize: number) => void` | 页码或每页条数变化回调；缺失时分页控件禁用                         |
+| `pageSizeOptions`  | `number[]`                                 | 每页条数选项，默认交由 `Pagination` 处理                           |
+| `totalIsEstimate`  | `boolean`                                  | 总数只是下限时展示「本页 N 条，共至少 M 条」                       |
+| `hasNextPage`      | `boolean`                                  | 总数不精确时控制下一页是否可用                                     |
+| `disabled`         | `boolean`                                  | 禁用分页                                                           |
+
+### `selection`
+
+| 字段              | 类型                                              | 说明                                                               |
+| ----------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| `type`            | `'checkbox' \| 'radio'`                           | 选择类型，默认 `'checkbox'`                                        |
+| `selectedRowKeys` | `readonly (string \| number)[]`                   | 受控选中键列表                                                     |
+| `onChange`        | `(keys: (string \| number)[], rows: T[]) => void` | 选择变化回调；`rows` 为当前 `data` 中命中的行                      |
+
+## 交互说明
+
+- **排序**：未传 `onSortChange` 时在客户端排序，点击可排序列标题按「升序 → 降序 → 清除」循环，排序基于 `data` 的副本不修改入参；数值或数字字符串按数值比较，其余使用中文本地化 `localeCompare`，空值排前。传入 `onSortChange` 时组件不内部排序，仅回调新的排序状态（`undefined` 表示清除），并需通过 `sortState` 回传当前状态以更新表头图标。
+- **行选择**：默认复选框列，表头复选框支持全选/取消全选，部分选中时附加 `data-state="indeterminate"` 样式标记（不改变 `checked` 布尔值与 `aria-checked`）；`type="radio"` 时没有表头全选、每行单选。`onChange` 同时返回键列表与当前 `data` 中命中的行；选中行设置 `data-state="selected"` 高亮。
+- **分页**：页脚显示「显示第 X 条-第 Y 条，共 N 条」，`totalIsEstimate` 时改为「本页 M 条，共至少 N 条」；`pagination.onChange` 缺失或 `disabled` 为真时分页器整体禁用。分页器复用 `pagination` 组件并传入 `pageSizeOptions`、`hasNextPage`。
+- **加载与空态**：`loading` 优先渲染跨列加载行；无数据且非加载时渲染 `empty` 或默认空状态；`toolbar` 始终显示在表格上方。
+- **固定列与布局**：`fixed` 列使用 `sticky` 定位，偏移量只累加相邻固定列的 `number` 或 `"Npx"` 宽度，因此使用 `rem`/百分比或未声明宽度时偏移会按 0 处理；固定列需配合 `scroll.x` 与显式列宽。`fillHeight` 时表头 `sticky top-0` 与固定列通过 z-index 分层。
+- **溢出提示**：存在 `ellipsis` 列时默认使用 `table-fixed`；无自定义 `render` 的文本单元格在溢出时渲染按钮，悬停或键盘聚焦时通过 `Tooltip` 展示完整文本（仅在 `scrollWidth > clientWidth` 时打开）；自定义渲染单元格只应用截断样式，不包裹溢出 Tooltip。
+- **滚动**：`scroll.x` 设置表格 `minWidth`；未传时按数值/px 列宽之和计算最小宽度。表格外包一层 `overflow-auto` 容器。
+
+## 无障碍说明
+
+- 请传入 `aria-label`，它会透传给内部 `Table` 的 `<table>`；复杂表格可再结合工具栏或标题说明数据范围。
+- 排序按钮是原生 `button`，名称来自列标题文本；当前实现尚未在表头输出 `aria-sort`，排序状态主要通过图标与位置呈现（ADR-0010 已排期补齐），需要无障碍排序状态时请关注后续版本。
+- 选择列使用 Radix Checkbox（`role="checkbox"`）或原生 radio，`aria-label` 默认「全选」「选择行」，可通过 `labels.selectAll` / `labels.selectRow` 覆写；部分选中时目前只通过 `data-state="indeterminate"` 做视觉标记，`aria-checked` 仍为布尔值（未输出 `mixed`），行选中状态由各控件自身暴露，`data-state="selected"` 仅用于视觉高亮。
+- 溢出提示基于 Radix Tooltip，触发器是带文本的原生按钮，键盘聚焦即可触发；`TooltipProvider` 延迟 150ms；空状态标题使用 `<h3>`；加载行与分页摘要没有 `role="status"` / `aria-live`，需要播报时由宿主处理。
+- 分页器复用 `Pagination`，其上一页/下一页按钮具备中文 `aria-label`、当前页带 `aria-current="page"`；工具栏与自定义 `empty` 中的交互控件需由宿主提供可访问名称。
+- 表格滚动容器没有额外 `role` 或 `tabIndex`；固定列、粘性表头和横向滚动属于视觉交互，键盘用户需依赖页面内可聚焦控件或宿主补充滚动入口。

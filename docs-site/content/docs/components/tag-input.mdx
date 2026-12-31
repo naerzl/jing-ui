@@ -52,8 +52,17 @@ const [tags, setTags] = useState(['React', 'TypeScript'])
 
 ## 交互说明
 
-- 按 `Enter`、输入英文逗号 `,` 或中文逗号 `，` 添加标签；粘贴多个以逗号分隔的值会一次提交。
-- 标签内容会去除首尾空白，默认去重；超过 `maxTagLength` 的内容会被截断。
-- 输入框为空时按 `Backspace` 删除最后一个标签；也可以点击标签上的删除按钮。
-- 达到 `maxTags` 后输入框禁用并显示 `labels.limitReached`，删除标签后恢复输入。
-- 未传 `value` 时组件自行维护状态；传入 `value` 后需要配合 `onChange` 更新。
+- 按 `Enter`、输入英文逗号 `,` 或中文逗号 `，` 添加标签；粘贴多个以逗号分隔的值会一次提交。标签内容去除首尾空白，默认去重，超过 `maxTagLength` 的内容会被截断。
+- 输入法组合输入期间（`isComposing`）按 `Enter` 不会提交；但组件未额外检查 `keyCode === 229`，如宿主浏览器在组合结束时仍派发 `Enter` 需留意。
+- 输入框为空时按 `Backspace` 删除最后一个标签；也可以点击标签上的删除按钮，删除后焦点回到输入框。
+- 达到 `maxTags` 后输入框禁用并显示 `labels.limitReached`，已存在的标签仍可删除，删除后恢复输入。
+- 未传 `value` 时组件自行维护状态；传入 `value` 后需要配合 `onChange` 更新。`addOnBlur` 为真时，焦点离开整个组件（`relatedTarget` 不在容器内）会提交当前草稿。
+- 点击容器空白处会聚焦内部输入框；点击删除按钮不会触发容器聚焦。
+
+## 无障碍说明
+
+- 内部是原生文本输入框，通过 `id` + 外部 `<label>` 或 `aria-label` 提供可访问名称；聚焦时由外层容器显示 `focus-within` 焦点环。
+- 每个删除按钮都是原生 `button`，`aria-label` 为「`labels.remove` + 空格 + 标签文本」（默认「移除 React」）；删除图标设置 `aria-hidden="true"`。`disabled` 时删除按钮不渲染。
+- 标签在 DOM 中是普通 `span`，没有使用列表语义；输入框占位符在达到上限时切换为 `labels.limitReached` 并设置原生 `disabled`。
+- 容器本身没有 `role` 或键盘事件代理，点击空白处聚焦属于鼠标便利行为；键盘用户可直接 Tab 到输入框并按 `Backspace` 删除，或 Tab 到删除按钮。
+- 组件没有 `aria-live` 区域；删除与新增通过 DOM 变化被读屏读取，需要额外播报时由宿主结合 `onChange` 实现。

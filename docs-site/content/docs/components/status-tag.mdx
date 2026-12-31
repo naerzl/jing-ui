@@ -3,11 +3,21 @@ title: Status Tag
 description: 语义状态标签，安装时会同时带入 status-tag.css。
 ---
 
+## 安装
+
+```bash
+pnpm dlx shadcn@latest add naerzl/jing-ui/status-tag
+```
+
+安装仅依赖 `utils`，会同时写入 `status-tag.tsx` 与 `status-tag.css`。
+
 ## 使用方法
 
 ```tsx
 <StatusTag tone="success">已完成</StatusTag>
 <StatusTag tone="warning" variant="outline">待处理</StatusTag>
+<StatusTag tone="danger" variant="solid" dot={false}>已失败</StatusTag>
+<StatusTag tone="info" icon={<Clock />}>运行中</StatusTag>
 ```
 
 ## 属性
@@ -21,4 +31,16 @@ description: 语义状态标签，安装时会同时带入 status-tag.css。
 | `icon`      | `ReactNode`                                                         | 未设置      | 自定义图标（替代圆点）   |
 | `className` | `string`                                                            | 未设置      | 自定义类名               |
 
-读取宿主 `--success`、`--warning`、`--info` 等语义变量并内置回退色。
+## 交互说明
+
+- 纯展示标签，没有点击、展开或选中状态；`tone` 与 `variant` 通过 `data-tone`、`data-variant` 驱动样式。
+- `icon` 优先于 `dot`：传入 `icon` 后不再渲染默认圆点；`dot={false}` 且未传 `icon` 时只显示文案。
+- 样式由 `status-tag.css` 读取宿主 `--success`、`--warning`、`--destructive`、`--info`、`--primary` 与 `--neutral` 语义变量，并用 `color-mix` 生成柔和背景；令牌未定义时使用内置回退色。
+- `soft` 为浅色底 + 同色文字；`solid` 为语义色底 + 反色文字；`outline` 透明底 + 半透明语义色描边。
+
+## 无障碍说明
+
+- 根节点是行内 `<span>`，没有额外 `role`；状态含义由 `children` 文案承担，颜色只作辅助，不应只靠颜色表达状态。
+- 默认圆点设置 `aria-hidden="true"`，不会被读屏朗读；自定义 `icon` 会原样渲染，若仅为装饰图形请由宿主添加 `aria-hidden="true"`，若图标承载信息则需提供可访问名称。
+- 标签不可聚焦、无键盘操作；搭配在可交互元素内时由外层按钮或链接提供名称与焦点行为。
+- 配色通过语义令牌适配明暗模式，组件不硬编码颜色值。

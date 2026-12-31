@@ -9,7 +9,7 @@ description: 按时间顺序展示操作、审批与状态流转记录的纵向�
 pnpm dlx shadcn@latest add naerzl/jing-ui/timeline
 ```
 
-安装时会同时带入 `timeline.css`，用于按语义令牌渲染节点状态色。
+安装仅依赖 `utils`，会同时带入 `timeline.css`，用于按语义令牌渲染节点状态色。
 
 ## 使用方法
 
@@ -52,4 +52,18 @@ import { Timeline } from '@/components/ui/timeline'
 | `icon`        | `ReactNode`                                                                           | 状态圆点    | 自定义节点图标，建议使用 `size-3` 的 Lucide 图标 |
 | `tone`        | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'`               | `'default'` | 节点语义色调                     |
 
-节点通过 `timeline.css` 读取宿主项目的 `--primary`、`--success`、`--warning`、`--destructive`、`--info` 与 `--neutral` 令牌，未定义时使用内置回退色。时间线内部使用有序列表 `<ol>`，`items` 为空时返回 `null`。
+## 交互说明
+
+- 纯展示组件，没有点击、折叠或懒加载行为；`items` 为空时返回 `null`，不渲染空列表。
+- 节点按 `items` 顺序渲染在 `<ol>` 中，最后一项不渲染连接线。
+- `tone` 只改变节点标记的语义色，通过 `timeline.css` 读取宿主 `--primary`、`--success`、`--warning`、`--destructive`、`--info` 与 `--neutral` 令牌，未定义时使用内置回退色。
+- 自定义 `icon` 会替换默认圆点，但仍保留 `.jing-timeline-marker` 与 `data-tone` 容器；`time` 使用 `tabular-nums`。
+- 未提供 `key` 时退回数组索引作为 key；动态重排列表时建议显式传 `key`。
+
+## 无障碍说明
+
+- 根节点是有序列表 `<ol>`，`aria-label` 默认为「时间线」，每个节点渲染为 `<li>`，读屏按列表项朗读顺序。
+- 连接线与默认圆点没有语义文本，自定义 `icon` 建议设置 `aria-hidden="true"` 或提供可读文本，避免装饰图形被单独朗读。
+- 标题与说明是普通 `div`/文本节点，没有标题级别；时间使用 `div` 而非 `<time>`。需要文档结构或机器可读时间时由宿主在外层标题或 `aria-label` 中补充。
+- 节点状态色仅作视觉提示，颜色含义（成功、警告、失败等）必须同时体现在 `title`、`description` 或 `time` 文案中，不能只依赖颜色。
+- 纯展示列表不可聚焦，无键盘操作；当 `items` 为空时不输出任何 DOM。

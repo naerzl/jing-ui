@@ -9,6 +9,8 @@ description: 面向列表页与详情页的无路由耦合页头业务块，统�
 pnpm dlx shadcn@latest add naerzl/jing-ui/page-header
 ```
 
+安装会拉取官方 `button`、`utils` 原语，以及 `lucide-react` 与 `class-variance-authority`；组件写入 `@components/business/page-header.tsx`。
+
 ## 使用方法
 
 ```tsx
@@ -31,18 +33,32 @@ import { PageHeader } from '@/components/business/page-header'
 
 ## 属性
 
-| Prop          | 类型                 | 说明                                     |
-| ------------- | -------------------- | ---------------------------------------- |
-| `title`       | `ReactNode`          | 必填，页面主标题                         |
-| `description` | `ReactNode`          | 标题下方的补充说明                       |
-| `badge`       | `ReactNode`          | 标题旁的状态标识位，常配合 `StatusTag`   |
-| `breadcrumb`  | `ReactNode`          | 面包屑插槽，不绑定任何路由库             |
-| `onBack`      | `() => void`         | 传入时渲染默认返回按钮                   |
-| `back`        | `ReactNode`          | 自定义返回节点，优先于 `onBack`          |
-| `actions`     | `ReactNode`          | 右侧操作按钮区，窄屏自动换行             |
-| `footer`      | `ReactNode`          | 底部扩展槽，适合放置详情页 Tab 栏        |
-| `bordered`    | `boolean`            | 是否显示底部分隔线，默认 `true`          |
-| `headingAs`   | `'h1' \| 'h2' \| 'h3'` | 标题语义标签，默认 `'h1'`              |
-| `labels`      | `{ back?: string }`  | 覆写默认返回按钮无障碍标签，默认 `'返回'` |
+| Prop          | 类型                 | 默认       | 说明                                     |
+| ------------- | -------------------- | ---------- | ---------------------------------------- |
+| `title`       | `ReactNode`          | 必填       | 页面主标题                               |
+| `description` | `ReactNode`          | 未设置     | 标题下方的补充说明                       |
+| `badge`       | `ReactNode`          | 未设置     | 标题旁的状态标识位，常配合 `StatusTag`   |
+| `breadcrumb`  | `ReactNode`          | 未设置     | 面包屑插槽，不绑定任何路由库             |
+| `onBack`      | `() => void`         | 未设置     | 传入时渲染默认返回按钮                   |
+| `back`        | `ReactNode`          | 未设置     | 自定义返回节点，优先于 `onBack`          |
+| `actions`     | `ReactNode`          | 未设置     | 右侧操作按钮区，窄屏自动换行             |
+| `footer`      | `ReactNode`          | 未设置     | 底部扩展槽，适合放置详情页 Tab 栏        |
+| `bordered`    | `boolean`            | `true`     | 是否显示底部分隔线                       |
+| `headingAs`   | `'h1' \| 'h2' \| 'h3'` | `'h1'`   | 标题语义标签                             |
+| `labels`      | `{ back?: string }`  | `{ back: '返回' }` | 覆写默认返回按钮无障碍标签            |
+| `className`   | `string`             | 未设置     | 根 `<header>` 类名                       |
 
-组件不耦合路由或权限状态；跳转与按钮显隐由宿主项目控制。
+## 交互说明
+
+- 组件不耦合路由或权限状态；返回动作通过 `onBack` 传入，跳转与按钮显隐由宿主项目控制。
+- 同时传入 `back` 与 `onBack` 时只渲染自定义 `back` 节点，不渲染默认返回按钮；`back` 可以是链接、按钮或其他自定义节点。
+- `breadcrumb`、`badge`、`actions`、`footer` 都是普通插槽，组件不干预内部行为。
+- `bordered={false}` 移除底部边框；`headingAs` 可按页面标题层级调整为 `h2` 或 `h3`。
+- 操作区在 `sm` 宽度以上右对齐，窄屏自动换行。
+
+## 无障碍说明
+
+- 根节点是 `<header>` 地标（当内容不是嵌套在 `article`/`section` 内时对读屏有意义），标题渲染为 `headingAs` 指定的标题元素（默认 `<h1>`）；请按页面大纲选择级别，避免多个 `h1`。
+- 默认返回按钮是原生 `Button`，`aria-label` 来自 `labels.back`（默认「返回」），箭头图标设置 `aria-hidden="true"`；自定义 `back` 节点需自行提供可访问名称。
+- `title`、`description` 与 `badge` 为普通插槽文本；面包屑请传入带 `nav` 语义与 `aria-label` 的组件，操作区按钮请提供明确名称。
+- 纯布局组件不管理焦点，也没有 `aria-live`；错误或成功反馈由宿主在页面内展示。

@@ -9,7 +9,7 @@ description: 受控确认对话框，支持危险操作样式、自定义图标�
 pnpm dlx shadcn@latest add naerzl/jing-ui/confirm-dialog
 ```
 
-组件基于官方 `alert-dialog` 原语封装，安装时会一并拉取 `alert-dialog`、`button`、`utils` 及 `lucide-react` 依赖。
+组件基于官方 `alert-dialog` 原语封装，安装时会一并拉取 `alert-dialog`、`utils` 及 `lucide-react` 依赖（无 `button` 依赖）。
 
 ## 使用方法
 
@@ -59,3 +59,12 @@ const [open, setOpen] = useState(false)
 - 加载期间会拦截取消、`Esc` 与遮罩关闭，避免重复提交；如需完全由外部控制，可传入 `loading` 与 `confirmDisabled`。
 - 未传 `description` 时会渲染读屏可见的默认说明，避免 `alertdialog` 缺少描述信息。
 - 组件使用官方 `alert-dialog` 原语，自带 `role="alertdialog"`、焦点陷阱与背景滚动锁定；它是受控的可组合组件，不提供全局命令式弹窗或 Toast 挂载。
+
+## 无障碍说明
+
+- 基于 Radix `AlertDialog`，弹层具备 `alertdialog` 语义、标题与描述的 ARIA 关联、焦点陷阱、背景滚动锁定以及关闭后的焦点归还；`Esc` 与遮罩点击默认请求关闭，但加载期间会被拦截。
+- 未传 `description` 时渲染视觉隐藏的默认说明「请确认是否继续操作。」，确保对话框有可读描述。
+- 标题与描述由 `AlertDialogTitle` / `AlertDialogDescription` 渲染；`icon` 容器设置 `aria-hidden="true"`，加载旋转图标也设置 `aria-hidden="true"`，并将 `labels.loading`（默认「处理中」）作为视觉隐藏文本追加在确认按钮内。
+- 确认按钮在加载时设置 `disabled` 与 `aria-busy="true"`，取消按钮同时禁用；`labels` 可覆写确认、取消与加载文案。
+- 纯视觉的危险色（`tone="danger"`）只是辅助提示，对话框仍需通过 `title` 与 `description` 明确说明操作后果；本组件不负责异步失败的 Toast 或错误播报，由调用方展示。
+- 弹窗只能通过受控 `open` 或宿主按钮触发；请确保触发控件可键盘聚焦并有清晰名称。

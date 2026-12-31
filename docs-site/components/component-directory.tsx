@@ -77,7 +77,7 @@ export function ComponentDirectory() {
                       覆写官方原语
                     </span>
                   ) : null}
-                  {info.tier === 'business' ? (
+                  {info.tier === 'business' && info.category !== '业务块' ? (
                     <span className="tier-badge tier-badge-business">
                       业务块
                     </span>
