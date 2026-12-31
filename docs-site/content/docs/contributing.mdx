@@ -7,9 +7,9 @@ description: 从判断通用性到打标签发布，一个组件进入仓库的�
 2. 在 `src/registry/ui/<name>.tsx` 实现组件，使用语义令牌和明确的 Props 类型；额外 CSS 与组件放在同目录。
 3. 在根目录 `registry.json` 增加同名 item，并写全 npm 与 registry 依赖。内部组件依赖使用完整 GitHub 地址。
 4. 在 `src/demo/component-catalog.ts` 登记名称、分类、说明和用法，在 `src/demo/component-examples.tsx` 增加可交互的示例。演示站与文档预览共用这个示例。
-5. 在 `docs-site/content/docs/components/<name>.mdx` 写安装方式、使用示例、完整 Props 表、交互与键盘说明及注意事项；在 `meta.json` 里补上排序。文档页会根据组件名称自动显示预览。
+5. 在 `docs-site/content/docs/components/<name>.mdx` 写安装方式、使用示例、完整 Props 表、交互与键盘说明及注意事项。组件文档统一使用五个二级标题：`## 安装`、`## 使用方法`、`## 属性`、`## 交互说明`、`## 无障碍说明`；`## 安装` 需包含 `naerzl/jing-ui/<name>` 安装命令，`## 属性` 需包含 Markdown Props 表格。在 `meta.json` 里补上排序，文档页会根据组件名称自动显示预览。
 6. 为含交互逻辑的新组件补充 `src/registry/__tests__/<name>.test.tsx` 单测，并同步更新 `README.md`、`docs-site/public/llms.txt`、来源项目盘点与演示站中的公开组件数量。
-7. 运行 `pnpm check`、`pnpm registry:validate`、`pnpm registry:smoke` 和带部署前缀的 `pnpm build:pages`，确认明暗模式、各主题色和手机宽度下的预览可用。`pnpm registry:smoke` 会在临时宿主项目中安装全部 28 个公开分发项与 3 个非公开兼容项，并执行 strict TypeScript 与 Tailwind CSS 4 编译校验；CI 的 `.github/workflows/pages.yml` 会在 PR、push main 与手动触发时执行该步骤。构建会检查每个分发条目的文档、预览、资源链接，以及 `components/meta.json`、`llms.txt` 的公开条目清单一致性。
+7. 运行 `pnpm check`、`pnpm registry:validate`、`pnpm registry:smoke` 和带部署前缀的 `pnpm build:pages`，确认明暗模式、各主题色和手机宽度下的预览可用。`pnpm registry:smoke` 会在临时宿主项目中安装全部 28 个公开分发项与 3 个非公开兼容项，并执行 strict TypeScript 与 Tailwind CSS 4 编译校验；CI 的 `.github/workflows/pages.yml` 会在 PR、push main 与手动触发时执行该步骤。`pnpm registry:validate` 与构建会检查全部 registry 条目的组件文档结构（五个必备二级标题、非空小节、`## 属性` Markdown Props 表格与 `## 安装` 安装命令）、每个分发条目的文档预览、资源链接，以及 `components/meta.json`、`llms.txt` 的公开条目清单一致性。
 8. 按下方「发布流程」更新版本号与变更日志，合并后由 GitHub Actions 自动打标签并创建 GitHub Release。
 
 组件不得直接依赖原项目的 API、权限、路由或 Valtio store。需要这些能力时，通过 Props 传入数据与回调。

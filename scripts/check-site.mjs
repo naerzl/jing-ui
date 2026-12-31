@@ -7,6 +7,14 @@ const manifestsOnly = process.argv.includes('--manifests-only')
 const registry = JSON.parse(readFileSync('registry.json', 'utf8'))
 const errors = []
 const warnings = []
+const REQUIRED_DOC_SECTIONS = [
+  '安装',
+  '使用方法',
+  '属性',
+  '交互说明',
+  '无障碍说明',
+]
+const MIN_SECTION_CHARS = 10
 
 function skipString(source, start) {
   const quote = source[start]
@@ -140,6 +148,104 @@ function checkDeclaredCount(file, pattern, expected, label) {
   }
 }
 
+function parseComponentDocSections(markdown) {
+  const lines = markdown.split(/\r?\n/)
+  const headings = []
+  let fenceChar = null
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[1]
+      if (fenceChar === null) fenceChar = marker[0]
+      else if (marker[0] === fenceChar) fenceChar = null
+      continue
+    }
+    if (fenceChar !== null) continue
+    const headingMatch = /^##(?!#)\s+(.*?)\s*$/.exec(line)
+    if (!headingMatch) continue
+    headings.push({
+      title: headingMatch[1].replace(/\s+#+\s*$/, '').trim(),
+      line: index,
+    })
+  }
+
+  const sections = {}
+  for (let index = 0; index < headings.length; index += 1) {
+    const heading = headings[index]
+    const next = headings[index + 1]
+    const body = lines
+      .slice(heading.line + 1, next ? next.line : lines.length)
+      .join('\n')
+      .trim()
+    const normalized = heading.title.replace(/\s+/g, ' ')
+    for (const required of REQUIRED_DOC_SECTIONS) {
+      if (normalized.startsWith(required) && !(required in sections)) {
+        sections[required] = body
+      }
+    }
+  }
+  return sections
+}
+
+function hasMarkdownTable(section) {
+  const lines = section.split(/\r?\n/)
+  for (let index = 1; index < lines.length; index += 1) {
+    const separator = lines[index].trim()
+    if (!separator.includes('|')) continue
+    const cells = separator.replace(/^\|/, '').replace(/\|$/, '').split('|')
+    if (cells.length < 2) continue
+    if (!cells.every((cell) => /^\s*:?-{3,}:?\s*$/.test(cell))) continue
+    let headerIndex = index - 1
+    while (headerIndex >= 0 && lines[headerIndex].trim() === '')
+      headerIndex -= 1
+    if (headerIndex >= 0 && lines[headerIndex].includes('|')) return true
+  }
+  return false
+}
+
+function checkComponentDocStructure() {
+  const componentsDir = 'docs-site/content/docs/components'
+  let checked = 0
+  for (const item of registry.items) {
+    const file = `${componentsDir}/${item.name}.mdx`
+    if (!existsSync(file)) {
+      errors.push(`${item.name} 缺少组件文档源文件 ${file}`)
+      continue
+    }
+    checked += 1
+    const sections = parseComponentDocSections(readFileSync(file, 'utf8'))
+    for (const heading of REQUIRED_DOC_SECTIONS) {
+      if (!(heading in sections)) {
+        errors.push(`${item.name} 文档缺少二级标题「## ${heading}」`)
+        continue
+      }
+      const body = sections[heading]
+      if (body.length < MIN_SECTION_CHARS) {
+        errors.push(
+          `${item.name} 文档的「## ${heading}」小节为空或内容过短（至少 ${MIN_SECTION_CHARS} 个字符）`,
+        )
+        continue
+      }
+      if (heading === '属性' && !hasMarkdownTable(body)) {
+        errors.push(`${item.name} 文档的「## 属性」小节缺少 Markdown 表格`)
+      }
+      if (heading === '安装') {
+        const safeName = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        const installPattern = new RegExp(
+          `naerzl/jing-ui/${safeName}(?![a-z0-9-])`,
+        )
+        if (!installPattern.test(body)) {
+          errors.push(
+            `${item.name} 文档的「## 安装」小节缺少 naerzl/jing-ui/${item.name} 安装命令`,
+          )
+        }
+      }
+    }
+  }
+  return checked
+}
+
 const catalogEntries = readCatalogEntries()
 const catalogIds = new Set(catalogEntries.map((entry) => entry.id))
 const publicIds = catalogEntries
@@ -221,6 +327,7 @@ checkDeclaredCount(
   publicIds.length,
   '公开目录条目数',
 )
+const checkedDocPages = checkComponentDocStructure()
 
 function htmlFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -305,10 +412,10 @@ for (const warning of warnings) console.warn(`提示：${warning}`)
 if (errors.length) throw new Error([...new Set(errors)].join('\n'))
 if (manifestsOnly) {
   console.log(
-    `已验证 ${publicIds.length} 个公开条目、${registry.items.length} 个 registry 分发项与 meta.json / llms.txt 清单一致`,
+    `已验证 ${publicIds.length} 个公开条目、${registry.items.length} 个 registry 分发项、${checkedDocPages} 份组件文档结构与 meta.json / llms.txt 清单一致`,
   )
 } else {
   console.log(
-    `已验证 ${publicIds.length} 个公开条目清单、${files.length} 个文档页面、${registry.items.length} 个组件预览及静态资源链接`,
+    `已验证 ${publicIds.length} 个公开条目清单、${checkedDocPages} 份组件文档结构、${files.length} 个文档页面、${registry.items.length} 个组件预览及静态资源链接`,
   )
 }
